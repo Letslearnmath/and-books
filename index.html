@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound-It-Out Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@400;600;700&display=swap">
+<style>
+/* Layout: a single reading desk. Pattern shelf on top, one big storybook page below, each sound family has its own level color. */
+:root {
+  --bg: #F3F5FA;
+  --paper: #FFFFFF;
+  --ink: #1D2140;
+  --muted: #5C6385;
+  --line: #DDE1EE;
+  --accent: #3B5BDB;
+  --mark: #FFE38A;
+  --lv: #3B5BDB;
+  --lv-soft: #E6EBFC;
+  --story: "Andika", "Comic Sans MS", "Trebuchet MS", sans-serif;
+  --ui: "Lexend", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12152A; --paper: #1C2040; --ink: #EEF0FA; --muted: #A4AAC8; --line: #2E3460;
+  --accent: #8FA6FF; --mark: #8A6D12; --lv-soft: #262C55; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #12152A; --paper: #1C2040; --ink: #EEF0FA; --muted: #A4AAC8; --line: #2E3460;
+  --accent: #8FA6FF; --mark: #8A6D12; --lv-soft: #262C55; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--ui); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 62ch; line-height: 1.5; }
+.shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 20px 0 18px; }
+@media (max-width: 640px) { .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.chip { border: 2px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 14px;
+  padding: 10px 8px; cursor: pointer; text-align: center; font-family: var(--ui); display: grid; gap: 2px; }
+.chip b { font-family: var(--story); font-size: 1.6rem; line-height: 1.1; color: var(--c); }
+.chip span { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.chip[aria-pressed="true"] { border-color: var(--c); box-shadow: inset 0 0 0 2px var(--c); }
+.chip:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.bar .title { min-width: 0; }
+.bar h2 { font-family: var(--story); font-size: 1.9rem; margin: 0; text-wrap: balance; }
+.bar .ver { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { font-family: var(--ui); font-size: 0.9rem; font-weight: 600; border-radius: 999px; padding: 9px 16px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--paper); color: var(--ink); }
+.btn.primary { background: var(--lv); border-color: var(--lv); color: #fff; }
+.btn[aria-pressed="true"] { border-color: var(--lv); background: var(--lv-soft); }
+.words { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 0.85rem; color: var(--muted); }
+.words .w { font-family: var(--story); font-size: 1.15rem; color: var(--ink); background: var(--lv-soft); border-radius: 8px; padding: 2px 10px; }
+.words .w u { text-decoration: none; color: var(--lv); font-weight: 700; }
+.book { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+.page svg { width: 100%; height: auto; display: block; border-radius: 14px; max-width: 100%; }
+.page .txt { font-family: var(--story); font-size: clamp(1.6rem, 4.6vw, 2.6rem); line-height: 1.35; margin: 16px 6px 4px; text-align: center; text-wrap: balance; }
+.txt mark { background: var(--mark); color: inherit; border-radius: 6px; padding: 0 3px; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.nav .count { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--lv); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.grid .page { border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: var(--paper); }
+.grid .page .txt { font-size: 1.45rem; margin: 10px 4px 2px; }
+.grid .pn { font-size: 0.75rem; color: var(--muted); text-align: center; }
+.foot { margin-top: 18px; font-size: 0.85rem; color: var(--muted); line-height: 1.5; max-width: 70ch; }
+@media (prefers-reduced-motion: no-preference) { .page.flip { animation: in .25s ease-out; } @keyframes in { from { opacity: .4; transform: translateY(6px); } } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Sound-It-Out Stories</h1>
+    <p>Short stories for new readers. Each one practices a single sound family. Tap <b>New version</b> and the animals, colors and objects change, so the story has to be read, not remembered.</p>
+  </header>
+
+  <nav class="shelf" id="shelf" aria-label="Sound families"></nav>
+
+  <div class="bar">
+    <div class="title"><div class="ver" id="ver"></div><h2 id="title"></h2></div>
+    <div class="tools">
+      <button class="btn primary" id="newv" type="button">New version</button>
+      <button class="btn" id="hl" type="button" aria-pressed="false">Show sound words</button>
+      <button class="btn" id="view" type="button" aria-pressed="false">All pages</button>
+    </div>
+  </div>
+  <div class="words" id="words"></div>
+
+  <main class="book" id="book"></main>
+
+  <p class="foot">Every version keeps the same sound family and nearly all words at four letters or fewer. Longer words are mostly the sound words themselves (like <i>night</i> or <i>brings</i>). The address of this page remembers the version, so you can come back to the same story.</p>
+</div>
+
+<script>
+/* ---------- tiny seeded random ---------- */
+function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mk(r){ const pick = a => a[Math.floor(r() * a.length)]; const pickNot = (a, ...no) => pick(a.filter(x => !no.includes(x))); return { pick, pickNot }; }
+const art = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- drawing ---------- */
+const COLORS = { red:'#E04B4B', tan:'#D2A96A', pink:'#F28DB2', gold:'#E9B730', blue:'#3E7CE0', green:'#45A85A' };
+const tear = (x,y) => `<path d="M${x} ${y} q-3 5 0 7 q3 -2 0 -7z" fill="#5DB4F0"/>`;
+function face(x, y, mood, gap = 5, mouth = true, my = 7){
+  let s = `<circle cx="${x-gap}" cy="${y}" r="2.4" fill="#2A2A35"/><circle cx="${x+gap}" cy="${y}" r="2.4" fill="#2A2A35"/>`;
+  if (mouth) s += mood === 'sad' ? `<path d="M${x-4} ${y+my+3} Q${x} ${y+my-1} ${x+4} ${y+my+3}" stroke="#2A2A35" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+                                 : `<path d="M${x-4} ${y+my} Q${x} ${y+my+4} ${x+4} ${y+my}" stroke="#2A2A35" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  if (mood === 'sad') s += tear(x + gap + 1, y + 3);
+  return s;
+}
+const QUAD = { cat:['#F2A541','#C97F22'], rat:['#A3A9B1','#7D838C'], dog:['#B98559','#8A5E38'], pig:['#F5A9BC','#E07E9A'], fox:['#E8743B','#B9531F'] };
+function quad(k, mood){
+  const [c, d] = QUAD[k]; let s = '';
+  if (k==='cat') s += `<path d="M-28 -26 Q-52 -40 -44 -64" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  if (k==='rat') s += `<path d="M-28 -20 Q-55 -8 -62 -30" stroke="#E8A0B0" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if (k==='dog') s += `<path d="M-28 -30 Q-40 -42 -36 -52" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  if (k==='pig') s += `<path d="M-29 -28 c-8 -2 -10 -10 -4 -10 c6 0 4 8 -2 6" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if (k==='fox') s += `<ellipse cx="-42" cy="-34" rx="17" ry="8" fill="${c}" transform="rotate(-30 -42 -34)"/><ellipse cx="-55" cy="-42" rx="6" ry="4.5" fill="#fff" transform="rotate(-30 -55 -42)"/>`;
+  for (const x of [-22,-10,12,24]) s += `<rect x="${x-3.5}" y="-16" width="7" height="16" rx="3" fill="${d}"/>`;
+  s += `<ellipse cx="0" cy="-24" rx="30" ry="16" fill="${c}"/>`;
+  if (k==='dog') s += `<ellipse cx="15" cy="-42" rx="5" ry="11" fill="${d}"/><ellipse cx="45" cy="-42" rx="5" ry="11" fill="${d}"/>`;
+  if (k==='cat'||k==='fox') s += `<polygon points="17,-53 19,-71 29,-59" fill="${c}"/><polygon points="31,-59 41,-71 43,-53" fill="${c}"/>`;
+  if (k==='rat') s += `<circle cx="18" cy="-58" r="8" fill="${c}"/><circle cx="18" cy="-58" r="4.5" fill="#F2B8C6"/><circle cx="42" cy="-58" r="8" fill="${c}"/><circle cx="42" cy="-58" r="4.5" fill="#F2B8C6"/>`;
+  if (k==='pig') s += `<polygon points="18,-55 20,-67 28,-58" fill="${d}"/><polygon points="32,-58 40,-67 42,-55" fill="${d}"/>`;
+  s += `<circle cx="30" cy="-44" r="16" fill="${c}"/>`;
+  if (k==='fox') s += `<ellipse cx="30" cy="-36" rx="10" ry="6" fill="#fff"/>`;
+  if (k==='pig') { s += `<ellipse cx="30" cy="-39" rx="7" ry="5" fill="${d}"/><circle cx="27.5" cy="-39" r="1.3" fill="#7A3B4E"/><circle cx="32.5" cy="-39" r="1.3" fill="#7A3B4E"/>` + face(30,-48,mood,5,true,15); }
+  else {
+    if (k==='cat') s += `<polygon points="27,-42 33,-42 30,-39" fill="#E87A9A"/><path d="M18 -40 h-10 M18 -37 h-9 M42 -40 h10 M42 -37 h9" stroke="#7A5A30" stroke-width="1"/>`;
+    if (k==='dog'||k==='fox'||k==='rat') s += `<ellipse cx="30" cy="-40" rx="3" ry="2.2" fill="#2A2A35"/>`;
+    s += face(30,-48,mood,5,true,10);
+  }
+  return s;
+}
+const SPEC = {
+  cat:{top:[30,-60],hold:[54,-22]}, rat:{top:[30,-60],hold:[54,-22]}, dog:{top:[30,-60],hold:[54,-22]}, pig:{top:[30,-60],hold:[54,-22]}, fox:{top:[30,-60],hold:[54,-22]},
+  hen:{top:[16,-67],hold:[34,-26]}, bird:{top:[12,-39],hold:[26,-12]}, owl:{top:[0,-60],hold:[26,-22]}, frog:{top:[0,-38],hold:[28,-14]},
+  bug:{top:[2,-26],hold:[30,-8]}, bat:{top:[0,-55],hold:[18,-26]}
+};
+function body(k, mood){
+  if (QUAD[k]) return quad(k, mood);
+  if (k==='hen') return `<path d="M-6 0 v-12 M6 0 v-12" stroke="#E89A2C" stroke-width="3"/><ellipse cx="-24" cy="-42" rx="9" ry="13" fill="#EDEBE2" transform="rotate(-25 -24 -42)"/>
+    <ellipse cx="0" cy="-30" rx="25" ry="20" fill="#FBFAF4" stroke="#D9D5C6"/><ellipse cx="-3" cy="-30" rx="13" ry="8" fill="#ECE8DA"/>
+    <circle cx="16" cy="-54" r="12" fill="#FBFAF4" stroke="#D9D5C6"/><circle cx="11" cy="-66" r="4" fill="#E04B4B"/><circle cx="16.5" cy="-67.5" r="4.4" fill="#E04B4B"/><circle cx="22" cy="-65" r="3.4" fill="#E04B4B"/>
+    <polygon points="27,-55 35,-52 27,-49" fill="#E89A2C"/><ellipse cx="26" cy="-45" rx="2.5" ry="4" fill="#E04B4B"/>` + face(17,-56,mood,4,false);
+  if (k==='bird') return `<path d="M-4 0 v-6 M4 0 v-6" stroke="#E89A2C" stroke-width="2"/><polygon points="-13,-18 -28,-25 -26,-11" fill="#2F6DB5"/>
+    <ellipse cx="0" cy="-16" rx="16" ry="12" fill="#4A90D9"/><ellipse cx="-3" cy="-17" rx="9" ry="6" fill="#2F6DB5"/><circle cx="12" cy="-30" r="9" fill="#4A90D9"/>
+    <polygon points="20,-31 28,-29 20,-27" fill="#E89A2C"/><circle cx="10" cy="-32" r="1.7" fill="#2A2A35"/><circle cx="15" cy="-32" r="1.7" fill="#2A2A35"/>` + (mood==='sad'?tear(16,-30):'');
+  if (k==='owl') return `<path d="M-8 0 v-4 M8 0 v-4" stroke="#E89A2C" stroke-width="3"/><polygon points="-19,-52 -16,-68 -7,-58" fill="#8B6B4A"/><polygon points="7,-58 16,-68 19,-52" fill="#8B6B4A"/>
+    <ellipse cx="0" cy="-30" rx="24" ry="29" fill="#8B6B4A"/><ellipse cx="0" cy="-22" rx="15" ry="16" fill="#D9C4A3"/>
+    <circle cx="-9" cy="-44" r="9" fill="#fff"/><circle cx="9" cy="-44" r="9" fill="#fff"/><circle cx="-8" cy="-44" r="4" fill="#2A2A35"/><circle cx="10" cy="-44" r="4" fill="#2A2A35"/>
+    <polygon points="-3,-36 3,-36 0,-30" fill="#E89A2C"/>` + (mood==='sad'?tear(17,-40):'');
+  if (k==='frog') return `<ellipse cx="-20" cy="-4" rx="11" ry="5" fill="#3E9440"/><ellipse cx="20" cy="-4" rx="11" ry="5" fill="#3E9440"/><ellipse cx="0" cy="-15" rx="26" ry="15" fill="#5DB85C"/>
+    <circle cx="-10" cy="-29" r="8" fill="#5DB85C"/><circle cx="10" cy="-29" r="8" fill="#5DB85C"/><circle cx="-10" cy="-30" r="5" fill="#fff"/><circle cx="10" cy="-30" r="5" fill="#fff"/>
+    <circle cx="-9" cy="-30" r="2.5" fill="#2A2A35"/><circle cx="11" cy="-30" r="2.5" fill="#2A2A35"/>` +
+    (mood==='sad' ? `<path d="M-10 -10 Q0 -16 10 -10" stroke="#2A2A35" stroke-width="2" fill="none" stroke-linecap="round"/>` + tear(16,-26)
+                  : `<path d="M-12 -15 Q0 -6 12 -15" stroke="#2A2A35" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+  if (k==='bug') return `<path d="M-12 0 l4 -8 M0 0 v-8 M12 0 l-4 -8" stroke="#2A2A35" stroke-width="2"/><circle cx="22" cy="-10" r="7.5" fill="#2A2A35"/>
+    <path d="M24 -16 q4 -8 9 -9 M20 -16 q0 -8 4 -11" stroke="#2A2A35" stroke-width="1.5" fill="none"/><circle cx="24" cy="-11" r="1.6" fill="#fff"/><circle cx="20" cy="-11" r="1.6" fill="#fff"/>
+    <path d="M-20 -6 A20 18 0 0 1 20 -6 Z" fill="#E04B4B"/><path d="M0 -24 V-6" stroke="#2A2A35" stroke-width="1.5"/>
+    <circle cx="-9" cy="-14" r="3" fill="#2A2A35"/><circle cx="9" cy="-16" r="3" fill="#2A2A35"/><circle cx="-6" cy="-9" r="2.3" fill="#2A2A35"/><circle cx="12" cy="-9" r="2.3" fill="#2A2A35"/>` + (mood==='sad'?tear(27,-10):'');
+  if (k==='bat') return `<path d="M-8 -34 Q-30 -52 -48 -38 Q-40 -34 -38 -26 Q-30 -31 -25 -24 Q-17 -29 -8 -24 Z" fill="#4A3C6B"/><path d="M8 -34 Q30 -52 48 -38 Q40 -34 38 -26 Q30 -31 25 -24 Q17 -29 8 -24 Z" fill="#4A3C6B"/>
+    <path d="M-4 0 v-18 M4 0 v-18" stroke="#3A2E55" stroke-width="2"/><ellipse cx="0" cy="-30" rx="11" ry="14" fill="#5B4B7A"/>
+    <polygon points="-8,-50 -9,-62 -2,-53" fill="#5B4B7A"/><polygon points="2,-53 9,-62 8,-50" fill="#5B4B7A"/><circle cx="0" cy="-45" r="10" fill="#5B4B7A"/>` + face(0,-47,mood,4,true,7);
+  return '';
+}
+function prop(k, o = {}){
+  const c = COLORS[o.color] || '#E04B4B';
+  switch (k){
+    case 'hat': return o.flat ? `<ellipse cx="0" cy="-3" rx="20" ry="3.5" fill="${c}"/><rect x="-11" y="-6" width="22" height="4" rx="2" fill="${c}"/>`
+                              : `<ellipse cx="0" cy="-2" rx="16" ry="3.5" fill="${c}"/><rect x="-10" y="-18" width="20" height="16" rx="3" fill="${c}"/><rect x="-10" y="-8" width="20" height="3.5" fill="#2A2A35" opacity=".35"/>`;
+    case 'crown': return `<polygon points="-12,0 -12,-13 -6,-6 0,-15 6,-6 12,-13 12,0" fill="#F2C230" stroke="#C9971A" stroke-width="1"/><circle cx="0" cy="-4" r="2.2" fill="#E04B4B"/>`;
+    case 'wig': return [[-13,2],[-8,-5],[0,-8],[8,-6],[14,1],[-15,10],[16,10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6.5" fill="#F7D04A" stroke="#E0B42E"/>`).join('');
+    case 'mat': return `<rect x="-44" y="-6" width="88" height="6" rx="2" fill="#C0504D"/><path d="M-30 -6v6M-15 -6v6M0 -6v6M15 -6v6M30 -6v6" stroke="#F0C0B0" stroke-width="2"/>`;
+    case 'rug': return `<ellipse cx="0" cy="-3" rx="46" ry="6" fill="#5E82C6"/><ellipse cx="0" cy="-3" rx="32" ry="3.6" fill="none" stroke="#C9D8F5" stroke-width="1.5"/>`;
+    case 'log': return `<rect x="-38" y="-20" width="76" height="20" rx="10" fill="#8B5A2B"/><ellipse cx="34" cy="-10" rx="7" ry="10" fill="#C68B52"/><ellipse cx="34" cy="-10" rx="3" ry="5" fill="none" stroke="#8B5A2B"/>`;
+    case 'rock': return `<path d="M-32 0 Q-36 -22 -14 -30 Q6 -38 22 -24 Q36 -12 32 0 Z" fill="#9C9EA3"/><path d="M-14 -24 Q0 -30 12 -24" stroke="#C4C6CB" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    case 'box': return `<polygon points="-26,-40 -38,-52 -14,-52 -2,-40" fill="#B07F48"/><polygon points="26,-40 38,-52 14,-52 2,-40" fill="#B07F48"/><rect x="-26" y="-40" width="52" height="40" fill="#C8955B"/><path d="M-26 -30 h52" stroke="#A9773F" stroke-width="2"/>`;
+    case 'pot': return `<path d="M-22 -30 L22 -30 L17 0 L-17 0 Z" fill="#5C6B7A"/><rect x="-26" y="-36" width="52" height="7" rx="3" fill="#7A8A9A"/><path d="M-26 -26 q-8 2 -6 8 M26 -26 q8 2 6 8" stroke="#5C6B7A" stroke-width="3" fill="none"/>`;
+    case 'door': return `<rect x="-32" y="-132" width="64" height="132" rx="4" fill="#8E5B3A"/><rect x="-22" y="-120" width="44" height="46" rx="3" fill="#A06B47"/><rect x="-22" y="-64" width="44" height="52" rx="3" fill="#A06B47"/><circle cx="20" cy="-66" r="4" fill="#F2C230"/>`;
+    case 'mound': { const m = {mud:'#6E4A2B', sand:'#E2C27D', dirt:'#9B6B43'}[o.soil] || '#9B6B43'; return `<path d="M-46 0 Q0 -46 46 0 Z" fill="${m}"/><circle cx="-10" cy="-14" r="2" fill="#000" opacity=".15"/><circle cx="12" cy="-10" r="2.5" fill="#000" opacity=".15"/>`; }
+    case 'pit': { const m = {mud:'#6E4A2B', sand:'#E2C27D', dirt:'#9B6B43'}[o.soil] || '#9B6B43'; return `<ellipse cx="0" cy="-2" rx="40" ry="10" fill="#3B2A1A"/><path d="M48 0 Q72 -34 96 0 Z" fill="${m}"/>`; }
+    case 'fig': return `<path d="M0 -36 C15 -22 17 0 0 0 C-17 0 -15 -22 0 -36 Z" fill="#7B3F8C"/><path d="M0 -36 l3 -7" stroke="#5C7A2B" stroke-width="3" stroke-linecap="round"/><ellipse cx="-5" cy="-14" rx="3" ry="6" fill="#9D62AE"/>`;
+    case 'twig': return `<path d="M-30 -4 L30 -26 M0 -15 L8 -32 M-14 -9 L-22 -24" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/><ellipse cx="11" cy="-36" rx="5" ry="8" fill="#5DB85C" transform="rotate(25 11 -36)"/>`;
+    case 'sock': return `<path d="M-9 -44 L9 -44 L9 -16 L22 -11 Q30 -2 20 0 L-6 0 Q-12 0 -9 -8 Z" fill="${c}"/><rect x="-10" y="-46" width="20" height="8" rx="2" fill="#fff" stroke="${c}"/>`;
+    case 'clock': return `<path d="M-10 0 l4 -8 M10 0 l-4 -8" stroke="#2A2A35" stroke-width="3" stroke-linecap="round"/><circle cx="-11" cy="-36" r="6" fill="${c}"/><circle cx="11" cy="-36" r="6" fill="${c}"/>
+      <circle cx="0" cy="-22" r="17" fill="${c}"/><circle cx="0" cy="-22" r="13" fill="#fff"/><path d="M0 -22 V-31 M0 -22 H7" stroke="#2A2A35" stroke-width="2.2" stroke-linecap="round"/>`;
+    case 'blocks': return `<rect x="-30" y="-24" width="24" height="24" rx="3" fill="#3E7CE0"/><rect x="-2" y="-24" width="24" height="24" rx="3" fill="#E04B4B"/><rect x="-16" y="-48" width="24" height="24" rx="3" fill="#45A85A"/>
+      <text x="-18" y="-6" font-family="Andika, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">a</text><text x="10" y="-6" font-family="Andika, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">b</text><text x="-4" y="-30" font-family="Andika, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">c</text>`;
+    case 'ring': return `<circle cx="0" cy="-14" r="12" fill="none" stroke="#F2C230" stroke-width="5"/><polygon points="0,-36 7,-28 0,-22 -7,-28" fill="#5DB4F0" stroke="#3E8CC8"/>`;
+    case 'swing': return `<path d="M-44 0 L-32 -100 M44 0 L32 -100 M-36 -100 H36" stroke="#8B5A2B" stroke-width="6" stroke-linecap="round"/><path d="M-16 -100 V-32 M16 -100 V-32" stroke="#6B6B6B" stroke-width="2"/><rect x="-20" y="-33" width="40" height="6" rx="2" fill="#C0504D"/>`;
+    case 'lamp': return `<circle cx="0" cy="-20" r="${o.small?22:34}" fill="url(#glow)"/><path d="M-8 -40 Q0 -50 8 -40" stroke="#555" stroke-width="2" fill="none"/><rect x="-10" y="-40" width="20" height="5" rx="2" fill="#555"/>
+      <rect x="-8" y="-35" width="16" height="22" rx="3" fill="#FFE27A" stroke="#555" stroke-width="2"/><rect x="-10" y="-14" width="20" height="5" rx="2" fill="#555"/>`;
+    case 'q': return `<text x="0" y="0" font-family="Lexend, sans-serif" font-size="44" font-weight="700" fill="#3B5BDB" text-anchor="middle">?</text>`;
+    case 'notes': return [[0,0],[22,-14]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="6" ry="4.5" fill="#3B5BDB" transform="rotate(-20)"/><path d="M5 -2 V-24 q8 3 9 10" stroke="#3B5BDB" stroke-width="2.4" fill="none"/></g>`).join('');
+    case 'moves': return `<path d="M0 -10 h-22 M-4 -22 h-18 M2 -34 h-14" stroke="#7A86B8" stroke-width="3" stroke-linecap="round"/>`;
+    case 'glow': return `<circle cx="0" cy="0" r="${o.r||26}" fill="url(#glow)"/><circle cx="0" cy="0" r="${(o.r||26)/5}" fill="#FFF3B0"/>`;
+  }
+  return '';
+}
+const ACC_Y = { hat:0, crown:0, wig:4 };
+function animal(k, x, o = {}){
+  const sp = SPEC[k], s = o.s || 1.25, y = 200 + (o.y || 0);
+  let inner = body(k, o.mood);
+  const [tx, ty] = sp.top;
+  if (o.wig) inner += `<g transform="translate(${tx} ${ty + 4})">${prop('wig')}</g>`;
+  if (o.hat) inner += `<g transform="translate(${tx} ${ty}) scale(${o.big?1.7:1})">${prop('hat', {color:o.hat, flat:o.flat})}</g>`;
+  if (o.crown) inner += `<g transform="translate(${tx} ${ty + 1})">${prop('crown')}</g>`;
+  if (o.hold) inner += `<g transform="translate(${sp.hold[0]} ${sp.hold[1] + 14}) scale(.55)">${prop(o.hold, o.holdOpt || {})}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${o.flip ? -s : s} ${s})">${inner}</g>`;
+}
+const P = (k, x, o = {}) => `<g transform="translate(${x} ${200 + (o.y || 0)}) scale(${o.s || 1})">${prop(k, o)}</g>`;
+const A = (k, x, o) => animal(k, x, o);
+
+function scene(items, opt = {}){
+  const night = opt.night;
+  const sky = night ? '#1F2A55' : '#CFE7F7';
+  let bg = `<rect width="400" height="250" fill="${sky}"/>`;
+  if (night) {
+    bg += [[40,30],[90,60],[150,24],[230,48],[290,20],[360,64],[330,36],[190,80],[60,96]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.6:2.4}" fill="#FFF6C8"/>`).join('');
+    if (opt.moon !== false) { const mx = opt.moonX || 330, mr = opt.bigMoon ? 30 : 18; bg += `<circle cx="${mx}" cy="54" r="${mr}" fill="#F6E7A8"/><circle cx="${mx + mr*.45}" cy="${54 - mr*.3}" r="${mr*.85}" fill="${sky}"/>`; }
+    bg += `<rect y="200" width="400" height="50" fill="#2E4A3A"/><path d="M0 200 Q100 192 200 200 T400 200" fill="#2E4A3A"/>`;
+  } else {
+    if (opt.sun !== false) bg += `<circle cx="352" cy="44" r="20" fill="#FFD45C"/>`;
+    bg += `<g fill="#fff" opacity=".9"><ellipse cx="80" cy="46" rx="26" ry="10"/><ellipse cx="98" cy="40" rx="16" ry="10"/></g>`;
+    bg += `<rect y="200" width="400" height="50" fill="#8CCB7A"/><path d="M0 200 Q100 192 200 200 T400 200" fill="#8CCB7A"/>`;
+  }
+  return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#FFF3B0" stop-opacity="1"/><stop offset=".5" stop-color="#FFE27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient></defs>` + bg + items.join('');
+}
+
+/* ---------- stories ---------- */
+const H_ON = { mat:-6, rug:-6, log:-20 };
+const STORIES = {
+  at: {
+    key:'at', label:'-at', hint:'cat, hat', color:'#E0663A', re:/^[a-z]*ats?$/i,
+    make(r){ const {pick, pickNot} = mk(r); const F = pick(['dog','pig','hen','fox','frog']);
+      return { N: pick(['Pat','Nat']), A: pick(['cat','rat','bat']), C: pick(['red','tan','pink','gold']), C2: null, F, S: pick(['mat','rug','log']),
+               R: pick(['ran up','came by', F==='frog'?'hops up':'ran up']), E: pick([1,2]), _C2: pickNot(['red','tan','pink','gold','blue']) }; },
+    title: v => `${v.N} the ${cap(v.A)}`,
+    pages(v){ const C2 = v._C2 === v.C ? 'blue' : v._C2, h = H_ON[v.S];
+      const p = [
+        [`This is ${v.N}. ${v.N} is ${art(v.A)}.`, scene([A(v.A,190,{s:1.6})])],
+        [`${v.N} has ${art(v.C)} hat.`, scene([A(v.A,190,{s:1.6,hat:v.C})])],
+        [`${v.N} sets the hat on ${art(v.S)}.`, scene([A(v.A,110,{s:1.4}), P(v.S,260), P('hat',260,{y:h,color:v.C})])],
+        [`${art(v.F).replace(/^a/,'A')} ${v.R}.`, scene([A(v.A,90,{s:1.3}), P(v.S,220), P('hat',220,{y:h,color:v.C}), A(v.F,330,{s:1.3,flip:true})])],
+        [`The ${v.F} sat on the hat!`, scene([A(v.A,100,{s:1.3,mood:'sad'}), P(v.S,260), P('hat',260,{y:h,color:v.C,flat:true}), A(v.F,250,{s:1.3,y:h-3,flip:true})])],
+        [`Oh no! The hat is flat.`, scene([A(v.A,120,{s:1.4,mood:'sad'}), P('hat',230,{color:v.C,flat:true,s:1.6}), A(v.F,320,{s:1.2,flip:true,mood:'sad'})])],
+      ];
+      if (v.E === 1) p.push(
+        [`${v.N} is not mad. ${v.N} pats the ${v.F}.`, scene([A(v.A,150,{s:1.4}), A(v.F,250,{s:1.4,flip:true})])],
+        [`Now the ${v.F} has a flat hat. That is fun!`, scene([A(v.A,130,{s:1.3}), A(v.F,260,{s:1.5,flip:true,hat:v.C,flat:true})])]);
+      else p.push(
+        [`The ${v.F} gets ${v.N} a new hat.`, scene([A(v.A,120,{s:1.4}), A(v.F,270,{s:1.4,flip:true,hold:'hat',holdOpt:{color:C2}})])],
+        [`It is a big ${C2} hat! ${v.N} is glad.`, scene([A(v.A,170,{s:1.6,hat:C2,big:true}), A(v.F,300,{s:1.2,flip:true})])]);
+      return p; }
+  },
+  ig: {
+    key:'ig', label:'-ig', hint:'pig, dig', color:'#C2408A', re:/^[a-z]*igs?$/i,
+    make(r){ const {pick} = mk(r); return { H: pick(['pig','dog','fox']), P: pick(['mud','sand','dirt']), O: pick(['wig','fig','twig']), E: pick([1,2]) }; },
+    title: () => 'The Big Dig',
+    pages(v){ const p = [
+        [`This ${v.H} can dig.`, scene([A(v.H,190,{s:1.6})])],
+        [`Dig, dig, dig! The ${v.H} digs in the ${v.P}.`, scene([A(v.H,120,{s:1.4}), P('mound',270,{soil:v.P,s:1.3})])],
+        [`The ${v.H} digs a big pit.`, scene([A(v.H,90,{s:1.3}), P('pit',210,{soil:v.P})])],
+        [`What is in the pit?`, scene([A(v.H,90,{s:1.3}), P('pit',210,{soil:v.P}), P('q',210,{y:-40})])],
+        [`It is ${art(v.O)}!`, scene([A(v.H,110,{s:1.3}), P(v.O,260,{s:2})])],
+      ];
+      if (v.O==='wig') p.push([`The ${v.H} puts on the wig.`, scene([A(v.H,190,{s:1.6,wig:true})])]);
+      if (v.O==='fig') p.push([`The ${v.H} eats the fig. Yum!`, scene([A(v.H,190,{s:1.6,hold:'fig'})])]);
+      if (v.O==='twig') p.push([`The ${v.H} gets the twig.`, scene([A(v.H,190,{s:1.6,hold:'twig'})])]);
+      const w = v.O==='wig';
+      if (v.E===1) p.push([`Then the ${v.H} does a jig!`, scene([A(v.H,180,{s:1.6,y:-14,wig:w}), P('notes',290,{y:-90,s:1.3}), P('notes',80,{y:-70})])]);
+      else p.push([`Zig! Zag! The ${v.H} runs home.`, scene([P('moves',150,{y:-10,s:1.4}), A(v.H,230,{s:1.5,wig:w})])]);
+      return p; }
+  },
+  ock: {
+    key:'ock', label:'-ock', hint:'sock, rock', color:'#2F9E8F', re:/^[a-z]*ocks?$/i,
+    make(r){ const {pick, pickNot} = mk(r); const P1 = pick(['rock','box','pot','log']);
+      const H = pick(['fox','hen','dog','cat']);
+      return { H, C: pick(['red','blue','pink','tan']), O: pick(['sock','clock','blocks']), P1, P2: pickNot(['rock','box','pot','log'], P1), F: pickNot(['frog','pig','bug','bird'], H) }; },
+    title: v => v.O==='blocks' ? 'Where Are the Blocks?' : `Where Is the ${cap(v.O)}?`,
+    pages(v){ const prep = {rock:'on',box:'in',pot:'in',log:'by'}, isPl = v.O==='blocks', it = isPl ? 'they' : 'it', is = isPl ? 'are' : 'is';
+      const O1 = isPl ? `${v.O}` : `${art(v.C)} ${v.O}`, o = {color:v.C};
+      const p = [
+        [`The ${v.H} has ${isPl?'some':''}${isPl?' ':''}${O1}.`.replace('  ',' '), scene([A(v.H,140,{s:1.5}), P(v.O,270,{...o,s:1.4})])],
+        [`Oh no! Where ${is} the ${v.O}?`, scene([A(v.H,170,{s:1.6,mood:'sad'}), P('q',290,{y:-70})])],
+        [`${cap(is)} ${it} ${prep[v.P1]} the ${v.P1}? No!`, scene([A(v.H,110,{s:1.4,mood:'sad'}), P(v.P1,270,{s:1.4})])],
+        [`${cap(is)} ${it} ${prep[v.P2]} the ${v.P2}? No, ${it} ${is} not.`, scene([A(v.H,110,{s:1.4,mood:'sad'}), P(v.P2,270,{s:1.4})])],
+        [`Knock! Knock! ${art(v.F).replace(/^a/,'A')} is at the door.`, scene([A(v.H,90,{s:1.3}), A(v.F,230,{s:1.3,flip:true}), P('door',330)])],
+        [`The ${v.F} has the ${v.O}!`, scene([A(v.H,120,{s:1.4}), A(v.F,270,{s:1.5,flip:true,hold:v.O,holdOpt:o})])],
+      ];
+      if (v.O==='sock') p.push([`The ${v.H} puts on the sock. It fits!`, scene([A(v.H,190,{s:1.6,hold:'sock',holdOpt:o}), A(v.F,320,{s:1.1,flip:true})])]);
+      if (v.O==='clock') p.push([`Tick, tock! The clock is back.`, scene([A(v.H,140,{s:1.5}), P('clock',260,{...o,s:1.6}), A(v.F,340,{s:1.1,flip:true})])]);
+      if (v.O==='blocks') p.push([`Now the ${v.H} and the ${v.F} can stack the blocks.`, scene([A(v.H,100,{s:1.3}), P('blocks',210,{s:1.6}), A(v.F,320,{s:1.3,flip:true})])]);
+      return p; }
+  },
+  ing: {
+    key:'ing', label:'-ing', hint:'king, sing', color:'#7048E8', re:/^[a-z]*ings?$/i,
+    make(r){ const {pick, pickNot} = mk(r); const H = pick(['frog','cat','pig','dog']);
+      return { H, T: pick(['ring','swing']), F: pickNot(['bird','bug','hen','fox'], H), S: pick(['Ding, dong!','Ping, pong!','Ding-a-ling!']), E: pick([1,2]) }; },
+    title: () => 'The King Can Sing',
+    pages(v){ const k = {s:1.6, crown:true};
+      const p = [
+        [`Here is a king. The king is ${art(v.H)}.`, scene([A(v.H,190,k)])],
+        [`The king can sing. “${v.S}”`, scene([A(v.H,170,k), P('notes',280,{y:-90,s:1.3})])],
+        [`But the king is sad. The king has no ${v.T}.`, scene([A(v.H,190,{...k,mood:'sad'})])],
+        [`${art(v.F).replace(/^a/,'A')} brings a ${v.T} to the king.`, v.T==='ring'
+          ? scene([A(v.H,110,{s:1.4,crown:true}), A(v.F,280,{s:1.5,flip:true,hold:'ring'})])
+          : scene([A(v.H,90,{s:1.3,crown:true}), A(v.F,190,{s:1.3,flip:true}), P('swing',310)])],
+        v.T==='ring' ? [`The ring is on the king. It is a gold ring!`, scene([A(v.H,190,{...k,hold:'ring'})])]
+                     : [`The king sits on the swing. Up, up, up!`, scene([P('swing',200,{s:1.2}), A(v.H,200,{s:1.2,crown:true,y:-40})])],
+        [`Now the king sings and sings! “${v.S}”`, scene([A(v.H,150,k), P('notes',250,{y:-100,s:1.3}), A(v.F,320,{s:1.1,flip:true})])],
+      ];
+      if (v.E===1) p.push([`The ${v.F} sings too. Sing, sing, sing!`, scene([A(v.H,120,{s:1.4,crown:true}), A(v.F,280,{s:1.4,flip:true}), P('notes',200,{y:-110,s:1.2})])]);
+      else p.push([`The king and the ${v.F} sing all day long.`, scene([A(v.H,130,{s:1.4,crown:true}), A(v.F,270,{s:1.4,flip:true}), P('notes',60,{y:-90}), P('notes',330,{y:-110})])]);
+      return p; }
+  },
+  ight: {
+    key:'ight', label:'-ight', hint:'night, light', color:'#E8A317', re:/^[a-z]*ight$/i,
+    make(r){ const {pick, pickNot} = mk(r); const H = pick(['cat','owl','dog','pig','fox']);
+      return { H, R: pick(['nap','rest']), D: pick(['right','left']), F: pickNot(['bug','frog','hen','fox'], H) }; },
+    title: () => 'The Bright Light',
+    pages(v){ const n = {night:true}, side = v.D==='right' ? 350 : 50, right = v.D==='right', mx = right ? 80 : 330;
+      return [
+        [`It is night. The ${v.H} can not ${v.R}.`, scene([A(v.H,200,{s:1.6,mood:'sad'})], {...n, moonX:mx})],
+        [`Then the ${v.H} sees a light.`, scene([A(v.H,200,{s:1.6,flip:!right}), P('glow',side,{y:-30,r:20})], {...n, moonX:mx})],
+        [`Is it the moon? No, it is not.`, scene([A(v.H,200,{s:1.5,flip:!right}), P('glow',side,{y:-30,r:20})], {...n, moonX:mx, bigMoon:true})],
+        [`The light is on the ${v.D}. It is so bright!`, scene([A(v.H,200,{s:1.5,flip:!right}), P('glow',side,{y:-36,r:44})], {...n, moonX:mx})],
+        [`Step by step, the ${v.H} goes to the light.`, scene([A(v.H,right?250:150,{s:1.5,flip:!right}), P('glow',side,{y:-36,r:40})], {...n, moonX:mx})],
+        [`It is ${art(v.F)} with a lamp!`, scene([A(v.H,right?170:230,{s:1.4,flip:!right}), A(v.F,right?320:80,{s:1.4,flip:right,hold:'lamp'})], {...n, moonX:mx})],
+        [`The ${v.H} and the ${v.F} sit by the light.`, scene([A(v.H,120,{s:1.4}), P('lamp',200,{s:1.4}), A(v.F,280,{s:1.4,flip:true})], {...n, moonX:mx})],
+        [`Good night!`, scene([A(v.H,130,{s:1.3}), P('lamp',200,{s:1.2,small:true}), A(v.F,270,{s:1.3,flip:true})], {...n, moonX:200, bigMoon:true})],
+      ]; }
+  }
+};
+const ORDER = ['at','ig','ock','ing','ight'];
+function build(key, seed){ const st = STORIES[key], v = st.make(rng(seed * 7919 + key.length)); return { st, v, title: st.title(v), pages: st.pages(v) }; }
+if (typeof module !== 'undefined') module.exports = { STORIES, ORDER, build };
+
+/* ---------- page ---------- */
+if (typeof document !== 'undefined') (function(){
+  const $ = id => document.getElementById(id);
+  let state = { key:'at', seed:1, page:0, hl:false, all:false };
+  try { const s = JSON.parse(localStorage.getItem('sios') || '{}'); state.hl = !!s.hl; state.all = !!s.all; } catch(e){}
+  const m = location.hash.match(/^#(at|ig|ock|ing|ight)-(\d{1,5})$/);
+  if (m) { state.key = m[1]; state.seed = +m[2]; }
+  let cur;
+  const save = () => { try { localStorage.setItem('sios', JSON.stringify({hl:state.hl, all:state.all})); } catch(e){} };
+
+  $('shelf').innerHTML = ORDER.map(k => `<button class="chip" type="button" data-k="${k}" style="--c:${STORIES[k].color}"><b>${STORIES[k].label}</b><span>${STORIES[k].hint}</span></button>`).join('');
+  $('shelf').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.key = b.dataset.k; state.seed = 1 + Math.floor(Math.random()*9999); state.page = 0; go(); });
+  $('newv').onclick = () => { let s; do { s = 1 + Math.floor(Math.random()*9999); } while (s === state.seed); state.seed = s; state.page = 0; go(); };
+  $('hl').onclick = () => { state.hl = !state.hl; save(); render(); };
+  $('view').onclick = () => { state.all = !state.all; save(); render(); };
+  document.addEventListener('keydown', e => { if (state.all) return; if (e.key==='ArrowRight') turn(1); if (e.key==='ArrowLeft') turn(-1); });
+
+  function words(t){
+    return t.replace(/[A-Za-z]+/g, w => (state.hl && cur.st.re.test(w)) ? `<mark>${w}</mark>` : w);
+  }
+  function soundWords(){
+    const set = new Set();
+    cur.pages.forEach(([t]) => (t.match(/[A-Za-z]+/g) || []).forEach(w => { if (cur.st.re.test(w)) set.add(w.toLowerCase()); }));
+    const end = cur.st.label.slice(1);
+    return [...set].map(w => { const i = w.lastIndexOf(end); return `<span class="w">${w.slice(0,i)}<u>${w.slice(i)}</u></span>`; }).join('');
+  }
+  function pageHTML(i, cls=''){
+    const [t, svg] = cur.pages[i];
+    return `<section class="page ${cls}"><svg viewBox="0 0 400 250" role="img" aria-label="${t.replace(/"/g,'')}">${svg}</svg><p class="txt">${words(t)}</p>${state.all?`<div class="pn">${i+1}</div>`:''}</section>`;
+  }
+  function turn(d){ const n = state.page + d; if (n < 0 || n >= cur.pages.length) return; state.page = n; render(true); }
+  function go(){ cur = build(state.key, state.seed); try { history.replaceState(null, '', `#${state.key}-${state.seed}`); } catch(e){ location.hash = `${state.key}-${state.seed}`; } render(true); }
+  function render(anim){
+    const st = cur.st;
+    document.documentElement.style.setProperty('--lv', st.color);
+    document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === state.key));
+    $('title').textContent = cur.title;
+    $('ver').textContent = `${st.label} family · version ${state.seed}`;
+    $('hl').setAttribute('aria-pressed', state.hl); $('hl').textContent = `Show ${st.label} words`;
+    $('view').setAttribute('aria-pressed', state.all);
+    $('words').innerHTML = `<span>Sound words in this story:</span>` + soundWords();
+    if (state.all) { $('book').innerHTML = `<div class="grid">${cur.pages.map((_, i) => pageHTML(i)).join('')}</div>`; return; }
+    const n = cur.pages.length;
+    $('book').innerHTML = pageHTML(state.page, anim ? 'flip' : '') +
+      `<div class="nav"><button class="btn" id="prev" type="button" ${state.page===0?'disabled':''}>Back</button>
+       <div><div class="dots">${cur.pages.map((_, i) => `<i class="${i===state.page?'on':''}"></i>`).join('')}</div><div class="count" style="text-align:center;margin-top:4px">Page ${state.page+1} of ${n}</div></div>
+       <button class="btn ${state.page===n-1?'':'primary'}" id="next" type="button" ${state.page===n-1?'disabled':''}>Next</button></div>`;
+    $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
+  }
+  window.addEventListener('hashchange', () => { const m = location.hash.match(/^#(at|ig|ock|ing|ight)-(\d{1,5})$/); if (m && (m[1] !== state.key || +m[2] !== state.seed)) { state.key = m[1]; state.seed = +m[2]; state.page = 0; go(); } });
+  go();
+})();
+</script>
+</body>
+</html>
