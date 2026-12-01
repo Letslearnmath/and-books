@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@400;600;700&display=swap">
 <style>
-/* Layout: a single reading desk. Pattern shelf on top, one big storybook page below, each sound family has its own level color. */
+/* Layout: a single reading desk. Sound-family shelf on top (grouped by kind of sound), one big storybook page below; each family has its own level color. */
 :root {
   --bg: #F3F5FA;
   --paper: #FFFFFF;
@@ -35,12 +35,13 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--u
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 header h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -0.01em; text-wrap: balance; }
 header p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 62ch; line-height: 1.5; }
-.shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 20px 0 18px; }
-@media (max-width: 640px) { .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.shelf { display: grid; gap: 14px; margin: 20px 0 20px; }
+.group h3 { margin: 0 0 6px; font-size: 0.75rem; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.group .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .chip { border: 2px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 14px;
-  padding: 10px 8px; cursor: pointer; text-align: center; font-family: var(--ui); display: grid; gap: 2px; }
-.chip b { font-family: var(--story); font-size: 1.6rem; line-height: 1.1; color: var(--c); }
-.chip span { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+  padding: 8px 6px; cursor: pointer; text-align: center; font-family: var(--ui); display: grid; gap: 1px; }
+.chip b { font-family: var(--story); font-size: 1.45rem; line-height: 1.1; color: var(--c); }
+.chip span { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
 .chip[aria-pressed="true"] { border-color: var(--c); box-shadow: inset 0 0 0 2px var(--c); }
 .chip:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -52,6 +53,7 @@ header p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 62ch; 
   border: 2px solid var(--line); background: var(--paper); color: var(--ink); }
 .btn.primary { background: var(--lv); border-color: var(--lv); color: #fff; }
 .btn[aria-pressed="true"] { border-color: var(--lv); background: var(--lv-soft); }
+.btn:disabled { opacity: .45; cursor: default; }
 .words { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 0.85rem; color: var(--muted); }
 .words .w { font-family: var(--story); font-size: 1.15rem; color: var(--ink); background: var(--lv-soft); border-radius: 8px; padding: 2px 10px; }
 .words .w u { text-decoration: none; color: var(--lv); font-weight: 700; }
@@ -60,7 +62,7 @@ header p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 62ch; 
 .page .txt { font-family: var(--story); font-size: clamp(1.6rem, 4.6vw, 2.6rem); line-height: 1.35; margin: 16px 6px 4px; text-align: center; text-wrap: balance; }
 .txt mark { background: var(--mark); color: inherit; border-radius: 6px; padding: 0 3px; }
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
-.nav .count { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav .count { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; margin-top: 4px; }
 .dots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
 .dots i.on { background: var(--lv); }
@@ -72,13 +74,12 @@ header p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 62ch; 
 .foot { margin-top: 18px; font-size: 0.85rem; color: var(--muted); line-height: 1.5; max-width: 70ch; }
 @media (prefers-reduced-motion: no-preference) { .page.flip { animation: in .25s ease-out; } @keyframes in { from { opacity: .4; transform: translateY(6px); } } }
 </style>
-
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Sound-It-Out Stories</h1>
-    <p>Short stories for new readers. Each one practices a single sound family. Tap <b>New version</b> and the animals, colors and objects change, so the story has to be read, not remembered.</p>
+    <p>Short stories for new readers. Each one practices a single sound. Tap <b>New version</b> and the animals, objects, sentences and sometimes the ending change, so the story has to be read, not remembered.</p>
   </header>
 
   <nav class="shelf" id="shelf" aria-label="Sound families"></nav>
@@ -95,7 +96,7 @@ header p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 62ch; 
 
   <main class="book" id="book"></main>
 
-  <p class="foot">Every version keeps the same sound family and nearly all words at four letters or fewer. Longer words are mostly the sound words themselves (like <i>night</i> or <i>brings</i>). The address of this page remembers the version, so you can come back to the same story.</p>
+  <p class="foot">Every version keeps the same sound and nearly all words at four letters or fewer. Longer words are mostly the sound words themselves (like <i>night</i>, <i>splash</i> or <i>cheese</i>). The address of this page remembers the version, so you can come back to the same story.</p>
 </div>
 
 <script>
@@ -103,272 +104,546 @@ header p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 62ch; 
 function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function mk(r){ const pick = a => a[Math.floor(r() * a.length)]; const pickNot = (a, ...no) => pick(a.filter(x => !no.includes(x))); return { pick, pickNot }; }
 const art = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const Art = w => cap(art(w));
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- drawing ---------- */
-const COLORS = { red:'#E04B4B', tan:'#D2A96A', pink:'#F28DB2', gold:'#E9B730', blue:'#3E7CE0', green:'#45A85A' };
+const COLORS = { red:'#E04B4B', tan:'#D2A96A', pink:'#F28DB2', gold:'#E9B730', blue:'#3E7CE0', green:'#45A85A', white:'#F4F4F4', gray:'#8A93A3' };
+const INK = '#2A2A35';
 const tear = (x,y) => `<path d="M${x} ${y} q-3 5 0 7 q3 -2 0 -7z" fill="#5DB4F0"/>`;
 function face(x, y, mood, gap = 5, mouth = true, my = 7){
-  let s = `<circle cx="${x-gap}" cy="${y}" r="2.4" fill="#2A2A35"/><circle cx="${x+gap}" cy="${y}" r="2.4" fill="#2A2A35"/>`;
-  if (mouth) s += mood === 'sad' ? `<path d="M${x-4} ${y+my+3} Q${x} ${y+my-1} ${x+4} ${y+my+3}" stroke="#2A2A35" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
-                                 : `<path d="M${x-4} ${y+my} Q${x} ${y+my+4} ${x+4} ${y+my}" stroke="#2A2A35" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  let s = `<circle cx="${x-gap}" cy="${y}" r="2.4" fill="${INK}"/><circle cx="${x+gap}" cy="${y}" r="2.4" fill="${INK}"/>`;
+  if (mouth) s += mood === 'sad' ? `<path d="M${x-4} ${y+my+3} Q${x} ${y+my-1} ${x+4} ${y+my+3}" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+                                 : `<path d="M${x-4} ${y+my} Q${x} ${y+my+4} ${x+4} ${y+my}" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
   if (mood === 'sad') s += tear(x + gap + 1, y + 3);
   return s;
 }
-const QUAD = { cat:['#F2A541','#C97F22'], rat:['#A3A9B1','#7D838C'], dog:['#B98559','#8A5E38'], pig:['#F5A9BC','#E07E9A'], fox:['#E8743B','#B9531F'] };
-function quad(k, mood){
+const QUAD = { cat:['#F2A541','#C97F22'], rat:['#A3A9B1','#7D838C'], dog:['#B98559','#8A5E38'], pig:['#F5A9BC','#E07E9A'], fox:['#E8743B','#B9531F'], goat:['#EEEAE2','#B9B0A0'] };
+function quad(k, mood, o){
   const [c, d] = QUAD[k]; let s = '';
   if (k==='cat') s += `<path d="M-28 -26 Q-52 -40 -44 -64" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
   if (k==='rat') s += `<path d="M-28 -20 Q-55 -8 -62 -30" stroke="#E8A0B0" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  if (k==='dog') s += `<path d="M-28 -30 Q-40 -42 -36 -52" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  if (k==='dog'||k==='goat') s += `<path d="M-28 -30 Q-38 -40 -34 -48" stroke="${k==='goat'?d:c}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
   if (k==='pig') s += `<path d="M-29 -28 c-8 -2 -10 -10 -4 -10 c6 0 4 8 -2 6" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   if (k==='fox') s += `<ellipse cx="-42" cy="-34" rx="17" ry="8" fill="${c}" transform="rotate(-30 -42 -34)"/><ellipse cx="-55" cy="-42" rx="6" ry="4.5" fill="#fff" transform="rotate(-30 -55 -42)"/>`;
   for (const x of [-22,-10,12,24]) s += `<rect x="${x-3.5}" y="-16" width="7" height="16" rx="3" fill="${d}"/>`;
-  s += `<ellipse cx="0" cy="-24" rx="30" ry="16" fill="${c}"/>`;
+  s += `<ellipse cx="0" cy="-24" rx="30" ry="16" fill="${c}"${k==='goat'?` stroke="${d}"`:''}/>`;
+  if (o.coat) { const cc = COLORS[o.coat] || o.coat; s += `<path d="M-30 -26 A30 16 0 0 1 30 -26 L29 -17 Q0 -9 -29 -17 Z" fill="${cc}"/><circle cx="6" cy="-24" r="2" fill="#fff"/><circle cx="16" cy="-24" r="2" fill="#fff"/>`; }
+  if (k==='goat') s += `<path d="M22 -56 Q18 -70 8 -72 M38 -56 Q42 -70 52 -72" stroke="#9C8E78" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="12" cy="-48" rx="8" ry="4" fill="${d}" transform="rotate(20 12 -48)"/><ellipse cx="48" cy="-48" rx="8" ry="4" fill="${d}" transform="rotate(-20 48 -48)"/>`;
   if (k==='dog') s += `<ellipse cx="15" cy="-42" rx="5" ry="11" fill="${d}"/><ellipse cx="45" cy="-42" rx="5" ry="11" fill="${d}"/>`;
   if (k==='cat'||k==='fox') s += `<polygon points="17,-53 19,-71 29,-59" fill="${c}"/><polygon points="31,-59 41,-71 43,-53" fill="${c}"/>`;
   if (k==='rat') s += `<circle cx="18" cy="-58" r="8" fill="${c}"/><circle cx="18" cy="-58" r="4.5" fill="#F2B8C6"/><circle cx="42" cy="-58" r="8" fill="${c}"/><circle cx="42" cy="-58" r="4.5" fill="#F2B8C6"/>`;
   if (k==='pig') s += `<polygon points="18,-55 20,-67 28,-58" fill="${d}"/><polygon points="32,-58 40,-67 42,-55" fill="${d}"/>`;
-  s += `<circle cx="30" cy="-44" r="16" fill="${c}"/>`;
+  s += `<circle cx="30" cy="-44" r="16" fill="${c}"${k==='goat'?` stroke="${d}"`:''}/>`;
+  if (k==='goat') s += `<polygon points="26,-30 34,-30 30,-18" fill="${d}"/>`;
   if (k==='fox') s += `<ellipse cx="30" cy="-36" rx="10" ry="6" fill="#fff"/>`;
   if (k==='pig') { s += `<ellipse cx="30" cy="-39" rx="7" ry="5" fill="${d}"/><circle cx="27.5" cy="-39" r="1.3" fill="#7A3B4E"/><circle cx="32.5" cy="-39" r="1.3" fill="#7A3B4E"/>` + face(30,-48,mood,5,true,15); }
   else {
     if (k==='cat') s += `<polygon points="27,-42 33,-42 30,-39" fill="#E87A9A"/><path d="M18 -40 h-10 M18 -37 h-9 M42 -40 h10 M42 -37 h9" stroke="#7A5A30" stroke-width="1"/>`;
-    if (k==='dog'||k==='fox'||k==='rat') s += `<ellipse cx="30" cy="-40" rx="3" ry="2.2" fill="#2A2A35"/>`;
+    if (k!=='cat') s += `<ellipse cx="30" cy="-40" rx="3" ry="2.2" fill="${k==='goat'?'#9C8E78':INK}"/>`;
     s += face(30,-48,mood,5,true,10);
   }
   return s;
 }
+function frogBody(mood, c, d, spots){
+  return `<ellipse cx="-20" cy="-4" rx="11" ry="5" fill="${d}"/><ellipse cx="20" cy="-4" rx="11" ry="5" fill="${d}"/><ellipse cx="0" cy="-15" rx="26" ry="15" fill="${c}"/>` +
+    (spots ? `<circle cx="-12" cy="-12" r="3" fill="${d}"/><circle cx="8" cy="-8" r="2.5" fill="${d}"/><circle cx="-2" cy="-20" r="2" fill="${d}"/>` : '') +
+    `<circle cx="-10" cy="-29" r="8" fill="${c}"/><circle cx="10" cy="-29" r="8" fill="${c}"/><circle cx="-10" cy="-30" r="5" fill="#fff"/><circle cx="10" cy="-30" r="5" fill="#fff"/>
+    <circle cx="-9" cy="-30" r="2.5" fill="${INK}"/><circle cx="11" cy="-30" r="2.5" fill="${INK}"/>` +
+    (mood==='sad' ? `<path d="M-10 -10 Q0 -16 10 -10" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>` + tear(16,-26)
+                  : `<path d="M-12 -15 Q0 -6 12 -15" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+}
 const SPEC = {
-  cat:{top:[30,-60],hold:[54,-22]}, rat:{top:[30,-60],hold:[54,-22]}, dog:{top:[30,-60],hold:[54,-22]}, pig:{top:[30,-60],hold:[54,-22]}, fox:{top:[30,-60],hold:[54,-22]},
-  hen:{top:[16,-67],hold:[34,-26]}, bird:{top:[12,-39],hold:[26,-12]}, owl:{top:[0,-60],hold:[26,-22]}, frog:{top:[0,-38],hold:[28,-14]},
-  bug:{top:[2,-26],hold:[30,-8]}, bat:{top:[0,-55],hold:[18,-26]}
+  cat:{top:[30,-60],hold:[54,-22],head:[30,-44]}, rat:{top:[30,-60],hold:[54,-22],head:[30,-44]}, dog:{top:[30,-60],hold:[54,-22],head:[30,-44]},
+  pig:{top:[30,-60],hold:[54,-22],head:[30,-44]}, fox:{top:[30,-60],hold:[54,-22],head:[30,-44]}, goat:{top:[30,-62],hold:[54,-22],head:[30,-44]},
+  hen:{top:[16,-67],hold:[34,-26],head:[16,-54]}, bird:{top:[12,-39],hold:[26,-12],head:[12,-30]}, owl:{top:[0,-60],hold:[26,-22],head:[0,-44]},
+  frog:{top:[0,-38],hold:[28,-14],head:[0,-26]}, toad:{top:[0,-38],hold:[28,-14],head:[0,-26]},
+  bug:{top:[2,-26],hold:[30,-8],head:[20,-12]}, bat:{top:[0,-55],hold:[18,-26],head:[0,-45]},
+  chick:{top:[0,-27],hold:[16,-6],head:[2,-16]}, snake:{top:[28,-24],hold:[40,-8],head:[28,-16]}, bee:{top:[6,-26],hold:[18,-6],head:[10,-13]}
 };
-function body(k, mood){
-  if (QUAD[k]) return quad(k, mood);
+function body(k, mood, o){
+  if (QUAD[k]) return quad(k, mood, o);
   if (k==='hen') return `<path d="M-6 0 v-12 M6 0 v-12" stroke="#E89A2C" stroke-width="3"/><ellipse cx="-24" cy="-42" rx="9" ry="13" fill="#EDEBE2" transform="rotate(-25 -24 -42)"/>
     <ellipse cx="0" cy="-30" rx="25" ry="20" fill="#FBFAF4" stroke="#D9D5C6"/><ellipse cx="-3" cy="-30" rx="13" ry="8" fill="#ECE8DA"/>
     <circle cx="16" cy="-54" r="12" fill="#FBFAF4" stroke="#D9D5C6"/><circle cx="11" cy="-66" r="4" fill="#E04B4B"/><circle cx="16.5" cy="-67.5" r="4.4" fill="#E04B4B"/><circle cx="22" cy="-65" r="3.4" fill="#E04B4B"/>
     <polygon points="27,-55 35,-52 27,-49" fill="#E89A2C"/><ellipse cx="26" cy="-45" rx="2.5" ry="4" fill="#E04B4B"/>` + face(17,-56,mood,4,false);
   if (k==='bird') return `<path d="M-4 0 v-6 M4 0 v-6" stroke="#E89A2C" stroke-width="2"/><polygon points="-13,-18 -28,-25 -26,-11" fill="#2F6DB5"/>
     <ellipse cx="0" cy="-16" rx="16" ry="12" fill="#4A90D9"/><ellipse cx="-3" cy="-17" rx="9" ry="6" fill="#2F6DB5"/><circle cx="12" cy="-30" r="9" fill="#4A90D9"/>
-    <polygon points="20,-31 28,-29 20,-27" fill="#E89A2C"/><circle cx="10" cy="-32" r="1.7" fill="#2A2A35"/><circle cx="15" cy="-32" r="1.7" fill="#2A2A35"/>` + (mood==='sad'?tear(16,-30):'');
+    <polygon points="20,-31 28,-29 20,-27" fill="#E89A2C"/><circle cx="10" cy="-32" r="1.7" fill="${INK}"/><circle cx="15" cy="-32" r="1.7" fill="${INK}"/>` + (mood==='sad'?tear(16,-30):'');
   if (k==='owl') return `<path d="M-8 0 v-4 M8 0 v-4" stroke="#E89A2C" stroke-width="3"/><polygon points="-19,-52 -16,-68 -7,-58" fill="#8B6B4A"/><polygon points="7,-58 16,-68 19,-52" fill="#8B6B4A"/>
     <ellipse cx="0" cy="-30" rx="24" ry="29" fill="#8B6B4A"/><ellipse cx="0" cy="-22" rx="15" ry="16" fill="#D9C4A3"/>
-    <circle cx="-9" cy="-44" r="9" fill="#fff"/><circle cx="9" cy="-44" r="9" fill="#fff"/><circle cx="-8" cy="-44" r="4" fill="#2A2A35"/><circle cx="10" cy="-44" r="4" fill="#2A2A35"/>
+    <circle cx="-9" cy="-44" r="9" fill="#fff"/><circle cx="9" cy="-44" r="9" fill="#fff"/><circle cx="-8" cy="-44" r="4" fill="${INK}"/><circle cx="10" cy="-44" r="4" fill="${INK}"/>
     <polygon points="-3,-36 3,-36 0,-30" fill="#E89A2C"/>` + (mood==='sad'?tear(17,-40):'');
-  if (k==='frog') return `<ellipse cx="-20" cy="-4" rx="11" ry="5" fill="#3E9440"/><ellipse cx="20" cy="-4" rx="11" ry="5" fill="#3E9440"/><ellipse cx="0" cy="-15" rx="26" ry="15" fill="#5DB85C"/>
-    <circle cx="-10" cy="-29" r="8" fill="#5DB85C"/><circle cx="10" cy="-29" r="8" fill="#5DB85C"/><circle cx="-10" cy="-30" r="5" fill="#fff"/><circle cx="10" cy="-30" r="5" fill="#fff"/>
-    <circle cx="-9" cy="-30" r="2.5" fill="#2A2A35"/><circle cx="11" cy="-30" r="2.5" fill="#2A2A35"/>` +
-    (mood==='sad' ? `<path d="M-10 -10 Q0 -16 10 -10" stroke="#2A2A35" stroke-width="2" fill="none" stroke-linecap="round"/>` + tear(16,-26)
-                  : `<path d="M-12 -15 Q0 -6 12 -15" stroke="#2A2A35" stroke-width="2" fill="none" stroke-linecap="round"/>`);
-  if (k==='bug') return `<path d="M-12 0 l4 -8 M0 0 v-8 M12 0 l-4 -8" stroke="#2A2A35" stroke-width="2"/><circle cx="22" cy="-10" r="7.5" fill="#2A2A35"/>
-    <path d="M24 -16 q4 -8 9 -9 M20 -16 q0 -8 4 -11" stroke="#2A2A35" stroke-width="1.5" fill="none"/><circle cx="24" cy="-11" r="1.6" fill="#fff"/><circle cx="20" cy="-11" r="1.6" fill="#fff"/>
-    <path d="M-20 -6 A20 18 0 0 1 20 -6 Z" fill="#E04B4B"/><path d="M0 -24 V-6" stroke="#2A2A35" stroke-width="1.5"/>
-    <circle cx="-9" cy="-14" r="3" fill="#2A2A35"/><circle cx="9" cy="-16" r="3" fill="#2A2A35"/><circle cx="-6" cy="-9" r="2.3" fill="#2A2A35"/><circle cx="12" cy="-9" r="2.3" fill="#2A2A35"/>` + (mood==='sad'?tear(27,-10):'');
+  if (k==='frog') return frogBody(mood, '#5DB85C', '#3E9440');
+  if (k==='toad') return frogBody(mood, '#A4844F', '#7A5E33', true);
+  if (k==='bug') return `<path d="M-12 0 l4 -8 M0 0 v-8 M12 0 l-4 -8" stroke="${INK}" stroke-width="2"/><circle cx="22" cy="-10" r="7.5" fill="${INK}"/>
+    <path d="M24 -16 q4 -8 9 -9 M20 -16 q0 -8 4 -11" stroke="${INK}" stroke-width="1.5" fill="none"/><circle cx="24" cy="-11" r="1.6" fill="#fff"/><circle cx="20" cy="-11" r="1.6" fill="#fff"/>
+    <path d="M-20 -6 A20 18 0 0 1 20 -6 Z" fill="#E04B4B"/><path d="M0 -24 V-6" stroke="${INK}" stroke-width="1.5"/>
+    <circle cx="-9" cy="-14" r="3" fill="${INK}"/><circle cx="9" cy="-16" r="3" fill="${INK}"/><circle cx="-6" cy="-9" r="2.3" fill="${INK}"/><circle cx="12" cy="-9" r="2.3" fill="${INK}"/>` + (mood==='sad'?tear(27,-10):'');
   if (k==='bat') return `<path d="M-8 -34 Q-30 -52 -48 -38 Q-40 -34 -38 -26 Q-30 -31 -25 -24 Q-17 -29 -8 -24 Z" fill="#4A3C6B"/><path d="M8 -34 Q30 -52 48 -38 Q40 -34 38 -26 Q30 -31 25 -24 Q17 -29 8 -24 Z" fill="#4A3C6B"/>
     <path d="M-4 0 v-18 M4 0 v-18" stroke="#3A2E55" stroke-width="2"/><ellipse cx="0" cy="-30" rx="11" ry="14" fill="#5B4B7A"/>
     <polygon points="-8,-50 -9,-62 -2,-53" fill="#5B4B7A"/><polygon points="2,-53 9,-62 8,-50" fill="#5B4B7A"/><circle cx="0" cy="-45" r="10" fill="#5B4B7A"/>` + face(0,-47,mood,4,true,7);
+  if (k==='chick') return `<path d="M-4 0 v-5 M4 0 v-5" stroke="#E89A2C" stroke-width="2"/><circle cx="0" cy="-15" r="13" fill="#F7D64A"/><ellipse cx="-4" cy="-12" rx="7" ry="5" fill="#EEC22E"/>
+    <path d="M-1 -27 q-2 -6 2 -6 q0 4 3 5" fill="#F7D64A" stroke="#EEC22E"/><polygon points="11,-17 18,-15 11,-13" fill="#E89A2C"/>` + face(5,-19,mood,3,false);
+  if (k==='snake') return `<path d="M-46 -6 Q-34 -22 -20 -8 Q-6 6 8 -8 Q15 -15 22 -14" stroke="#5DB85C" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <circle cx="-30" cy="-13" r="2" fill="#3E9440"/><circle cx="-4" cy="-3" r="2" fill="#3E9440"/><path d="M37 -14 h6 l3 -3 M43 -14 l3 3" stroke="#E04B4B" stroke-width="1.6" fill="none"/>
+    <ellipse cx="29" cy="-16" rx="10" ry="8" fill="#5DB85C"/>` + face(29,-19,mood,3.5,true,5);
+  if (k==='bee') return `<ellipse cx="-2" cy="-24" rx="6" ry="9" fill="#D6EEFF" opacity=".9" transform="rotate(-20 -2 -24)"/><ellipse cx="5" cy="-24" rx="5" ry="8" fill="#D6EEFF" opacity=".9" transform="rotate(20 5 -24)"/>
+    <polygon points="-11,-14 -17,-12 -11,-10" fill="${INK}"/><ellipse cx="0" cy="-12" rx="12" ry="9" fill="#F7C93A"/><path d="M-5 -20 v16 M2 -21 v18" stroke="${INK}" stroke-width="3"/>
+    <circle cx="11" cy="-13" r="6" fill="${INK}"/><circle cx="13" cy="-15" r="1.5" fill="#fff"/>`;
   return '';
 }
 function prop(k, o = {}){
-  const c = COLORS[o.color] || '#E04B4B';
+  const c = COLORS[o.color] || o.color || '#E04B4B';
   switch (k){
     case 'hat': return o.flat ? `<ellipse cx="0" cy="-3" rx="20" ry="3.5" fill="${c}"/><rect x="-11" y="-6" width="22" height="4" rx="2" fill="${c}"/>`
-                              : `<ellipse cx="0" cy="-2" rx="16" ry="3.5" fill="${c}"/><rect x="-10" y="-18" width="20" height="16" rx="3" fill="${c}"/><rect x="-10" y="-8" width="20" height="3.5" fill="#2A2A35" opacity=".35"/>`;
+                              : `<ellipse cx="0" cy="-2" rx="16" ry="3.5" fill="${c}"/><rect x="-10" y="-18" width="20" height="16" rx="3" fill="${c}"/><rect x="-10" y="-8" width="20" height="3.5" fill="${INK}" opacity=".35"/>`;
     case 'crown': return `<polygon points="-12,0 -12,-13 -6,-6 0,-15 6,-6 12,-13 12,0" fill="#F2C230" stroke="#C9971A" stroke-width="1"/><circle cx="0" cy="-4" r="2.2" fill="#E04B4B"/>`;
     case 'wig': return [[-13,2],[-8,-5],[0,-8],[8,-6],[14,1],[-15,10],[16,10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6.5" fill="#F7D04A" stroke="#E0B42E"/>`).join('');
     case 'mat': return `<rect x="-44" y="-6" width="88" height="6" rx="2" fill="#C0504D"/><path d="M-30 -6v6M-15 -6v6M0 -6v6M15 -6v6M30 -6v6" stroke="#F0C0B0" stroke-width="2"/>`;
-    case 'rug': return `<ellipse cx="0" cy="-3" rx="46" ry="6" fill="#5E82C6"/><ellipse cx="0" cy="-3" rx="32" ry="3.6" fill="none" stroke="#C9D8F5" stroke-width="1.5"/>`;
+    case 'rug': return `<ellipse cx="0" cy="-3" rx="46" ry="6" fill="${o.color ? c : '#5E82C6'}"/><ellipse cx="0" cy="-3" rx="32" ry="3.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>`;
     case 'log': return `<rect x="-38" y="-20" width="76" height="20" rx="10" fill="#8B5A2B"/><ellipse cx="34" cy="-10" rx="7" ry="10" fill="#C68B52"/><ellipse cx="34" cy="-10" rx="3" ry="5" fill="none" stroke="#8B5A2B"/>`;
     case 'rock': return `<path d="M-32 0 Q-36 -22 -14 -30 Q6 -38 22 -24 Q36 -12 32 0 Z" fill="#9C9EA3"/><path d="M-14 -24 Q0 -30 12 -24" stroke="#C4C6CB" stroke-width="3" fill="none" stroke-linecap="round"/>`;
     case 'box': return `<polygon points="-26,-40 -38,-52 -14,-52 -2,-40" fill="#B07F48"/><polygon points="26,-40 38,-52 14,-52 2,-40" fill="#B07F48"/><rect x="-26" y="-40" width="52" height="40" fill="#C8955B"/><path d="M-26 -30 h52" stroke="#A9773F" stroke-width="2"/>`;
     case 'pot': return `<path d="M-22 -30 L22 -30 L17 0 L-17 0 Z" fill="#5C6B7A"/><rect x="-26" y="-36" width="52" height="7" rx="3" fill="#7A8A9A"/><path d="M-26 -26 q-8 2 -6 8 M26 -26 q8 2 6 8" stroke="#5C6B7A" stroke-width="3" fill="none"/>`;
     case 'door': return `<rect x="-32" y="-132" width="64" height="132" rx="4" fill="#8E5B3A"/><rect x="-22" y="-120" width="44" height="46" rx="3" fill="#A06B47"/><rect x="-22" y="-64" width="44" height="52" rx="3" fill="#A06B47"/><circle cx="20" cy="-66" r="4" fill="#F2C230"/>`;
-    case 'mound': { const m = {mud:'#6E4A2B', sand:'#E2C27D', dirt:'#9B6B43'}[o.soil] || '#9B6B43'; return `<path d="M-46 0 Q0 -46 46 0 Z" fill="${m}"/><circle cx="-10" cy="-14" r="2" fill="#000" opacity=".15"/><circle cx="12" cy="-10" r="2.5" fill="#000" opacity=".15"/>`; }
+    case 'mound': { const m = {mud:'#6E4A2B', sand:'#E2C27D', dirt:'#9B6B43', hill:'#6DB35E'}[o.soil] || '#9B6B43'; return o.soil==='hill' ? `<path d="M-100 0 Q0 -100 100 0 Z" fill="${m}"/>` : `<path d="M-46 0 Q0 -46 46 0 Z" fill="${m}"/><circle cx="-10" cy="-14" r="2" fill="#000" opacity=".15"/><circle cx="12" cy="-10" r="2.5" fill="#000" opacity=".15"/>`; }
     case 'pit': { const m = {mud:'#6E4A2B', sand:'#E2C27D', dirt:'#9B6B43'}[o.soil] || '#9B6B43'; return `<ellipse cx="0" cy="-2" rx="40" ry="10" fill="#3B2A1A"/><path d="M48 0 Q72 -34 96 0 Z" fill="${m}"/>`; }
+    case 'hole': return `<ellipse cx="0" cy="-2" rx="24" ry="6" fill="#3B2A1A"/><path d="M28 0 Q42 -20 56 0 Z" fill="#9B6B43"/>`;
     case 'fig': return `<path d="M0 -36 C15 -22 17 0 0 0 C-17 0 -15 -22 0 -36 Z" fill="#7B3F8C"/><path d="M0 -36 l3 -7" stroke="#5C7A2B" stroke-width="3" stroke-linecap="round"/><ellipse cx="-5" cy="-14" rx="3" ry="6" fill="#9D62AE"/>`;
     case 'twig': return `<path d="M-30 -4 L30 -26 M0 -15 L8 -32 M-14 -9 L-22 -24" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/><ellipse cx="11" cy="-36" rx="5" ry="8" fill="#5DB85C" transform="rotate(25 11 -36)"/>`;
     case 'sock': return `<path d="M-9 -44 L9 -44 L9 -16 L22 -11 Q30 -2 20 0 L-6 0 Q-12 0 -9 -8 Z" fill="${c}"/><rect x="-10" y="-46" width="20" height="8" rx="2" fill="#fff" stroke="${c}"/>`;
-    case 'clock': return `<path d="M-10 0 l4 -8 M10 0 l-4 -8" stroke="#2A2A35" stroke-width="3" stroke-linecap="round"/><circle cx="-11" cy="-36" r="6" fill="${c}"/><circle cx="11" cy="-36" r="6" fill="${c}"/>
-      <circle cx="0" cy="-22" r="17" fill="${c}"/><circle cx="0" cy="-22" r="13" fill="#fff"/><path d="M0 -22 V-31 M0 -22 H7" stroke="#2A2A35" stroke-width="2.2" stroke-linecap="round"/>`;
-    case 'blocks': return `<rect x="-30" y="-24" width="24" height="24" rx="3" fill="#3E7CE0"/><rect x="-2" y="-24" width="24" height="24" rx="3" fill="#E04B4B"/><rect x="-16" y="-48" width="24" height="24" rx="3" fill="#45A85A"/>
-      <text x="-18" y="-6" font-family="Andika, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">a</text><text x="10" y="-6" font-family="Andika, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">b</text><text x="-4" y="-30" font-family="Andika, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">c</text>`;
+    case 'clock': return `<path d="M-10 0 l4 -8 M10 0 l-4 -8" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="-11" cy="-36" r="6" fill="${c}"/><circle cx="11" cy="-36" r="6" fill="${c}"/>
+      <circle cx="0" cy="-22" r="17" fill="${c}"/><circle cx="0" cy="-22" r="13" fill="#fff"/><path d="M0 -22 V-31 M0 -22 H7" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
+    case 'blocks': { const t = (x,y,l) => `<text x="${x}" y="${y}" font-family="Andika, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">${l}</text>`;
+      return `<rect x="-30" y="-24" width="24" height="24" rx="3" fill="#3E7CE0"/><rect x="-2" y="-24" width="24" height="24" rx="3" fill="#E04B4B"/><rect x="-16" y="-48" width="24" height="24" rx="3" fill="#45A85A"/>` + t(-18,-6,'a') + t(10,-6,'b') + t(-4,-30,'c'); }
     case 'ring': return `<circle cx="0" cy="-14" r="12" fill="none" stroke="#F2C230" stroke-width="5"/><polygon points="0,-36 7,-28 0,-22 -7,-28" fill="#5DB4F0" stroke="#3E8CC8"/>`;
     case 'swing': return `<path d="M-44 0 L-32 -100 M44 0 L32 -100 M-36 -100 H36" stroke="#8B5A2B" stroke-width="6" stroke-linecap="round"/><path d="M-16 -100 V-32 M16 -100 V-32" stroke="#6B6B6B" stroke-width="2"/><rect x="-20" y="-33" width="40" height="6" rx="2" fill="#C0504D"/>`;
     case 'lamp': return `<circle cx="0" cy="-20" r="${o.small?22:34}" fill="url(#glow)"/><path d="M-8 -40 Q0 -50 8 -40" stroke="#555" stroke-width="2" fill="none"/><rect x="-10" y="-40" width="20" height="5" rx="2" fill="#555"/>
       <rect x="-8" y="-35" width="16" height="22" rx="3" fill="#FFE27A" stroke="#555" stroke-width="2"/><rect x="-10" y="-14" width="20" height="5" rx="2" fill="#555"/>`;
     case 'q': return `<text x="0" y="0" font-family="Lexend, sans-serif" font-size="44" font-weight="700" fill="#3B5BDB" text-anchor="middle">?</text>`;
+    case 'zzz': return `<text x="0" y="0" font-family="Lexend, sans-serif" font-size="22" font-weight="700" fill="#7A86B8">z <tspan font-size="30">Z</tspan></text>`;
     case 'notes': return [[0,0],[22,-14]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="6" ry="4.5" fill="#3B5BDB" transform="rotate(-20)"/><path d="M5 -2 V-24 q8 3 9 10" stroke="#3B5BDB" stroke-width="2.4" fill="none"/></g>`).join('');
+    case 'hearts': return [[0,0,1],[18,-16,.7]].map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0 C-14 -10 -8 -22 0 -14 C8 -22 14 -10 0 0 Z" fill="#E8577A"/>`).join('');
     case 'moves': return `<path d="M0 -10 h-22 M-4 -22 h-18 M2 -34 h-14" stroke="#7A86B8" stroke-width="3" stroke-linecap="round"/>`;
     case 'glow': return `<circle cx="0" cy="0" r="${o.r||26}" fill="url(#glow)"/><circle cx="0" cy="0" r="${(o.r||26)/5}" fill="#FFF3B0"/>`;
+    case 'drops': return [[-10,-10],[8,-22],[20,-6],[-22,-26]].map(([x,y])=>`<path d="M${x} ${y} q-4 7 0 9 q4 -2 0 -9z" fill="#5DB4F0"/>`).join('');
+    case 'splash': return `<path d="M-24 0 Q-30 -20 -16 -30 M-8 0 Q-10 -30 0 -40 M8 0 Q10 -30 0 -40 M24 0 Q30 -20 16 -30" stroke="#8CC8F0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-30" cy="-36" r="3" fill="#8CC8F0"/><circle cx="28" cy="-40" r="3.5" fill="#8CC8F0"/>`;
+    /* ----- -an ----- */
+    case 'vanglass': return `<rect x="-62" y="-86" width="52" height="40" fill="#BFE3F5"/><path d="M-6 -86 H34 L46 -60 V-46 H-6 Z" fill="#BFE3F5"/>`;
+    case 'van': return `<path fill-rule="evenodd" d="M-78 -14 V-82 Q-78 -92 -68 -92 H34 Q44 -92 52 -74 L62 -56 H70 Q80 -56 80 -46 V-14 Z M-60 -84 H-12 V-50 H-60 Z M-4 -84 H32 L44 -60 V-50 H-4 Z" fill="${c}"/>
+      <rect x="-82" y="-20" width="166" height="8" rx="4" fill="#7A8290"/><circle cx="74" cy="-40" r="5" fill="#FFE27A"/>
+      <circle cx="-46" cy="-12" r="13" fill="${INK}"/><circle cx="-46" cy="-12" r="5" fill="#C8CDD6"/><circle cx="48" cy="-12" r="13" fill="${INK}"/><circle cx="48" cy="-12" r="5" fill="#C8CDD6"/>`;
+    /* ----- -en ----- */
+    case 'pen': { let s = ''; for (let x = -80; x <= 80; x += 40) s += `<rect x="${x-3}" y="-44" width="7" height="44" rx="2" fill="#C9A36B"/>`; return s + `<rect x="-84" y="-36" width="168" height="6" rx="2" fill="#B58E55"/><rect x="-84" y="-18" width="168" height="6" rx="2" fill="#B58E55"/>`; }
+    case 'nest': { const n = o.n ?? 10, back = [[-18,-20],[-6,-21],[6,-21],[18,-20]], front = [[-30,-12],[-18,-12],[-6,-12],[6,-12],[18,-12],[30,-12]], all = back.concat(front).slice(0, n);
+      return all.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="5.5" ry="7.5" fill="#FFF8E7" stroke="#E2D3B3"/>`).join('') +
+        `<path d="M-42 -12 Q0 4 42 -12 L38 -1 Q0 8 -38 -1 Z" fill="#A0703C"/><path d="M-34 -6 L-20 -2 M-8 -4 L8 0 M20 -4 L34 -8" stroke="#7A5228" stroke-width="2"/>`; }
+    case 'egg': return `<ellipse cx="0" cy="-10" rx="8" ry="10" fill="#FFF8E7" stroke="#E2D3B3"/>`;
+    case 'den': return `<path d="M-64 0 Q-54 -74 0 -76 Q54 -74 64 0 Z" fill="#8C7A5B"/><path d="M-24 0 Q-24 -38 0 -40 Q24 -38 24 0 Z" fill="#2B2118"/>`;
+    /* ----- -op ----- */
+    case 'pond': return `<ellipse cx="0" cy="-2" rx="${o.rx||80}" ry="16" fill="#4A9ED8"/><ellipse cx="-10" cy="-4" rx="${(o.rx||80)*.6}" ry="8" fill="#6BB4E6"/><path d="M${(o.rx||80)*.45} -6 a10 5 0 1 0 2 -6 l-6 4z" fill="#45A85A"/>`;
+    case 'mop': return `<path d="M0 -6 L0 -70" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/><path d="M-12 0 Q-10 -10 0 -10 Q10 -10 12 0 M-6 0 V-8 M0 0 V-9 M6 0 V-8" stroke="#D9D4C7" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    /* ----- -ug ----- */
+    case 'mug': return `<path d="M10 -18 q12 0 12 8 q0 8 -12 8" stroke="${c}" stroke-width="4" fill="none"/><rect x="-12" y="-24" width="24" height="24" rx="4" fill="${c}"/><path d="M-4 -30 q-4 -5 0 -10 M4 -30 q-4 -5 0 -10" stroke="#B8BED0" stroke-width="2" fill="none"/>`;
+    /* ----- sh ----- */
+    case 'ship': return `<rect x="-2" y="-122" width="4" height="94" fill="#6B4A2B"/><polygon points="4,-118 4,-40 62,-42" fill="#FFFFFF" stroke="#D5DCE6"/><polygon points="-4,-112 -4,-52 -44,-54" fill="#F4F4F4" stroke="#D5DCE6"/><polygon points="2,-122 20,-116 2,-110" fill="#E04B4B"/>
+      <path d="M-80 -30 H82 L60 6 H-60 Z" fill="#B5523B"/><rect x="-80" y="-34" width="162" height="6" rx="2" fill="#8C3A28"/><circle cx="-40" cy="-14" r="5" fill="#F4E3C3"/><circle cx="-10" cy="-14" r="5" fill="#F4E3C3"/><circle cx="20" cy="-14" r="5" fill="#F4E3C3"/>`;
+    case 'net': return `<path d="M0 0 L34 -46" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/><ellipse cx="42" cy="-56" rx="14" ry="10" fill="#fff" fill-opacity=".25" stroke="#6B6B6B" stroke-width="2.5"/><path d="M32 -56 h20 M42 -66 v20 M35 -63 l14 14 M49 -63 l-14 14" stroke="#9A9A9A" stroke-width="1"/>`;
+    case 'fish': return `<polygon points="-14,-10 -28,-20 -28,0" fill="${o.color ? c : '#F28C38'}"/><ellipse cx="0" cy="-10" rx="17" ry="10" fill="${o.color ? c : '#F28C38'}"/><circle cx="8" cy="-12" r="2.4" fill="${INK}"/><path d="M-4 -16 q4 6 0 12" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/>`;
+    case 'shell': return `<path d="M0 0 L-22 -22 Q0 -42 22 -22 Z" fill="#F4B8A0"/><path d="M0 0 L-12 -32 M0 0 L0 -35 M0 0 L12 -32" stroke="#E08E70" stroke-width="2"/><rect x="-6" y="-4" width="12" height="5" rx="2" fill="#E08E70"/>`;
+    case 'shoe': return `<path d="M-24 0 V-16 Q-24 -24 -14 -24 H0 Q6 -24 10 -14 L24 -10 Q30 -7 30 0 Z" fill="#3E7CE0"/><rect x="-25" y="-5" width="56" height="6" rx="3" fill="#fff"/><path d="M-2 -20 l6 4 M-6 -16 l6 4" stroke="#fff" stroke-width="2"/>`;
+    case 'fin': return `<polygon points="-16,0 6,-36 18,0" fill="#6E7F8F"/><path d="M-30 2 q8 -6 16 0 t16 0 t16 0 t16 0" stroke="#BFE3F5" stroke-width="3" fill="none"/>`;
+    /* ----- ch ----- */
+    case 'bench': return `<rect x="-56" y="-56" width="112" height="7" rx="3" fill="#A06B47"/><rect x="-56" y="-44" width="112" height="7" rx="3" fill="#A06B47"/><rect x="-60" y="-30" width="120" height="8" rx="3" fill="#B07F48"/>
+      <path d="M-48 -22 V0 M48 -22 V0 M-48 -30 V-56 M48 -30 V-56" stroke="#5C6B7A" stroke-width="5"/>`;
+    case 'lunchbox': return `<path d="M-8 -26 Q0 -36 8 -26" stroke="${INK}" stroke-width="3" fill="none"/><rect x="-20" y="-26" width="40" height="26" rx="4" fill="#E04B4B"/><rect x="-4" y="-20" width="8" height="5" rx="1" fill="#F2C230"/>`;
+    case 'chips': return `<path d="M-14 0 L-16 -34 Q0 -30 16 -34 L14 0 Z" fill="#F2C230"/><rect x="-15" y="-22" width="30" height="9" fill="#E04B4B"/><circle cx="-2" cy="-28" r="3" fill="#E9A84A"/><circle cx="6" cy="-6" r="3" fill="#E9A84A"/>`;
+    case 'cheese': return `<polygon points="-22,0 22,0 22,-22 -22,-6" fill="#F7D04A"/><polygon points="-22,-6 22,-22 12,-26" fill="#FBE07A"/><circle cx="-6" cy="-6" r="3" fill="#E0B42E"/><circle cx="10" cy="-12" r="3.5" fill="#E0B42E"/><circle cx="14" cy="-4" r="2" fill="#E0B42E"/>`;
+    case 'peach': return `<circle cx="0" cy="-12" r="12" fill="#F7A35C"/><path d="M0 -24 q-2 4 0 22" stroke="#E2843D" stroke-width="1.5" fill="none"/><ellipse cx="6" cy="-26" rx="6" ry="3" fill="#5DB85C" transform="rotate(-25 6 -26)"/>`;
+    /* ----- ee ----- */
+    case 'seed': return `<ellipse cx="0" cy="-6" rx="4.5" ry="6.5" fill="#8B5A2B" transform="rotate(20 0 -6)"/>`;
+    case 'can': return `<path d="M-10 -28 Q0 -40 10 -28" stroke="#4F86B8" stroke-width="3" fill="none"/><rect x="-14" y="-28" width="28" height="28" rx="4" fill="#6FA8DC"/><path d="M14 -20 L34 -32" stroke="#6FA8DC" stroke-width="5" stroke-linecap="round"/><path d="M38 -28 q-3 6 0 8 q3 -2 0 -8z M44 -20 q-3 6 0 8 q3 -2 0 -8z M36 -14 q-3 6 0 8 q3 -2 0 -8z" fill="#5DB4F0"/>`;
+    case 'sprout': return `<path d="M0 0 V-22" stroke="#45A85A" stroke-width="4"/><ellipse cx="-8" cy="-24" rx="9" ry="5" fill="#5DB85C" transform="rotate(-25 -8 -24)"/><ellipse cx="8" cy="-24" rx="9" ry="5" fill="#5DB85C" transform="rotate(25 8 -24)"/>`;
+    case 'tree': { const f = o.fruit === 'figs' ? '#7B3F8C' : o.fruit === 'nuts' ? '#9C6B3A' : null;
+      return `<rect x="-9" y="-70" width="18" height="70" rx="4" fill="#8B5A2B"/><circle cx="0" cy="-104" r="38" fill="#4CA34F"/><circle cx="-30" cy="-84" r="26" fill="#5DB85C"/><circle cx="30" cy="-84" r="26" fill="#5DB85C"/>` +
+        (f ? [[-30,-90],[-6,-118],[20,-100],[34,-76],[-18,-70],[6,-84]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${f}"/>`).join('') : ''); }
+    /* ----- oa ----- */
+    case 'lake': return `<ellipse cx="0" cy="8" rx="${o.rx||160}" ry="28" fill="#4A9ED8"/><path d="M-60 6 q8 -5 16 0 t16 0 M30 14 q8 -5 16 0 t16 0" stroke="#8CC8F0" stroke-width="2.5" fill="none"/>`;
+    case 'boat': return `<path d="M-64 -28 H64 Q56 0 30 0 H-30 Q-56 0 -64 -28 Z" fill="${c}"/><rect x="-66" y="-31" width="132" height="6" rx="3" fill="#7A4A2B"/>`;
+    case 'loaf': return `<ellipse cx="0" cy="-11" rx="20" ry="11" fill="#D9A35B"/><path d="M-10 -18 l5 6 M0 -20 l5 7 M10 -18 l4 6" stroke="#B57F3A" stroke-width="2.5" stroke-linecap="round"/>`;
+    case 'oats': return `<path d="M-16 0 Q-20 -24 -10 -32 L10 -32 Q20 -24 16 0 Z" fill="#C9A36B"/><path d="M-10 -32 Q0 -38 10 -32" stroke="#8B5A2B" stroke-width="3" fill="none"/><circle cx="-4" cy="-14" r="2" fill="#F4E3C3"/><circle cx="4" cy="-10" r="2" fill="#F4E3C3"/><circle cx="0" cy="-20" r="2" fill="#F4E3C3"/>`;
+    /* ----- -ake ----- */
+    case 'bowl': return `<path d="M10 -26 L26 -50" stroke="#B5823A" stroke-width="4" stroke-linecap="round"/><path d="M-28 -26 A28 26 0 0 0 28 -26 Z" fill="#8FB8E0"/><ellipse cx="0" cy="-26" rx="28" ry="5" fill="#F6E7C8"/>`;
+    case 'oven': return `<rect x="-42" y="-88" width="84" height="88" rx="5" fill="#CFD6DE"/><rect x="-42" y="-88" width="84" height="16" rx="5" fill="#B5BEC9"/><circle cx="-24" cy="-80" r="4" fill="${INK}"/><circle cx="-10" cy="-80" r="4" fill="${INK}"/>
+      <rect x="-30" y="-62" width="60" height="44" rx="5" fill="#3C4650"/><rect x="-24" y="-56" width="48" height="32" rx="3" fill="#E9893A" opacity=".75"/><rect x="-24" y="-70" width="48" height="4" rx="2" fill="#8A94A0"/>`;
+    case 'cake': return `<rect x="-36" y="-30" width="72" height="30" rx="4" fill="#F6E3C4"/><path d="M-36 -26 H36 V-30 Q36 -34 32 -34 H-32 Q-36 -34 -36 -30 Z M-36 -26 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0" fill="${c}"/>
+      <rect x="-22" y="-54" width="44" height="22" rx="4" fill="#F6E3C4"/><path d="M-22 -50 H22 Q22 -56 18 -56 H-18 Q-22 -56 -22 -50 q5 7 11 0 q5 7 11 0 q5 7 11 0 q5 7 11 0" fill="${c}"/>
+      ${[-10,0,10].map(x=>`<rect x="${x-1.5}" y="-68" width="3" height="12" fill="#6FA8DC"/><path d="M${x} -76 q-3 4 0 7 q3 -3 0 -7z" fill="#F7A33C"/>`).join('')}`;
   }
   return '';
 }
-const ACC_Y = { hat:0, crown:0, wig:4 };
 function animal(k, x, o = {}){
   const sp = SPEC[k], s = o.s || 1.25, y = 200 + (o.y || 0);
-  let inner = body(k, o.mood);
+  let inner = body(k, o.mood, o);
   const [tx, ty] = sp.top;
   if (o.wig) inner += `<g transform="translate(${tx} ${ty + 4})">${prop('wig')}</g>`;
   if (o.hat) inner += `<g transform="translate(${tx} ${ty}) scale(${o.big?1.7:1})">${prop('hat', {color:o.hat, flat:o.flat})}</g>`;
   if (o.crown) inner += `<g transform="translate(${tx} ${ty + 1})">${prop('crown')}</g>`;
-  if (o.hold) inner += `<g transform="translate(${sp.hold[0]} ${sp.hold[1] + 14}) scale(.55)">${prop(o.hold, o.holdOpt || {})}</g>`;
+  if (o.hold) inner += `<g transform="translate(${sp.hold[0]} ${sp.hold[1] + 14}) scale(${o.holdS || .55})">${prop(o.hold, o.holdOpt || {})}</g>`;
   return `<g transform="translate(${x} ${y}) scale(${o.flip ? -s : s} ${s})">${inner}</g>`;
 }
 const P = (k, x, o = {}) => `<g transform="translate(${x} ${200 + (o.y || 0)}) scale(${o.s || 1})">${prop(k, o)}</g>`;
 const A = (k, x, o) => animal(k, x, o);
+/* put an animal's head at a point (for riders in a van window) */
+function headAt(k, hx, hy, s = .7, o = {}){ const [ax, ay] = SPEC[k].head; return A(k, hx - ax * s, { ...o, s, y: hy - 200 - ay * s }); }
+/* a van at x (scale 1.4) with up to two riders in back and one driver */
+function van(x, color, driver, back = []){
+  const s = 1.4, wy = 200 - 66 * s;
+  let r = P('vanglass', x, {s});
+  back.forEach((k, i) => { r += headAt(k, x + (back.length > 1 ? (i ? -22 : -50) : -36) * s, wy + 4, .62); });
+  if (driver) r += headAt(driver, x + 18 * s, wy + 4, .7);
+  return r + P('van', x, {s, color});
+}
 
 function scene(items, opt = {}){
   const night = opt.night;
-  const sky = night ? '#1F2A55' : '#CFE7F7';
+  const sky = night ? '#1F2A55' : opt.inside ? '#F3E2C6' : '#CFE7F7';
   let bg = `<rect width="400" height="250" fill="${sky}"/>`;
   if (night) {
     bg += [[40,30],[90,60],[150,24],[230,48],[290,20],[360,64],[330,36],[190,80],[60,96]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.6:2.4}" fill="#FFF6C8"/>`).join('');
     if (opt.moon !== false) { const mx = opt.moonX || 330, mr = opt.bigMoon ? 30 : 18; bg += `<circle cx="${mx}" cy="54" r="${mr}" fill="#F6E7A8"/><circle cx="${mx + mr*.45}" cy="${54 - mr*.3}" r="${mr*.85}" fill="${sky}"/>`; }
     bg += `<rect y="200" width="400" height="50" fill="#2E4A3A"/><path d="M0 200 Q100 192 200 200 T400 200" fill="#2E4A3A"/>`;
+  } else if (opt.inside) {
+    bg += `<rect x="40" y="36" width="80" height="64" rx="4" fill="#CFE7F7" stroke="#FFFFFF" stroke-width="6"/><path d="M80 36 V100 M40 68 H120" stroke="#FFFFFF" stroke-width="4"/>`;
+    bg += `<rect y="200" width="400" height="50" fill="#C99B6D"/><rect y="196" width="400" height="6" fill="#B5845A"/>`;
   } else {
     if (opt.sun !== false) bg += `<circle cx="352" cy="44" r="20" fill="#FFD45C"/>`;
     bg += `<g fill="#fff" opacity=".9"><ellipse cx="80" cy="46" rx="26" ry="10"/><ellipse cx="98" cy="40" rx="16" ry="10"/></g>`;
-    bg += `<rect y="200" width="400" height="50" fill="#8CCB7A"/><path d="M0 200 Q100 192 200 200 T400 200" fill="#8CCB7A"/>`;
+    if (opt.sea) bg += `<rect y="186" width="400" height="64" fill="#3F8FD2"/><path d="M0 196 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" stroke="#8CC8F0" stroke-width="3" fill="none"/>`;
+    else bg += `<rect y="200" width="400" height="50" fill="#8CCB7A"/><path d="M0 200 Q100 192 200 200 T400 200" fill="#8CCB7A"/>`;
   }
   return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#FFF3B0" stop-opacity="1"/><stop offset=".5" stop-color="#FFE27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient></defs>` + bg + items.join('');
 }
+const SEA_FRONT = `<path d="M0 214 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 V250 H0 Z" fill="#3F8FD2"/>`;
 
-/* ---------- stories ---------- */
+/* ---------- stories ----------
+   make(r)       picks the swappable nouns, verbs and endings
+   pages(v, say) builds the pages; say(a, b, c) picks one of several ways to write the same sentence */
 const H_ON = { mat:-6, rug:-6, log:-20 };
+const TOP = { rock:-34, log:-20, box:-40 };
 const STORIES = {
   at: {
-    key:'at', label:'-at', hint:'cat, hat', color:'#E0663A', re:/^[a-z]*ats?$/i,
+    label:'-at', hint:'cat, hat', color:'#E0663A', re:/^(?!wh)[a-z]*ats?$/i,
     make(r){ const {pick, pickNot} = mk(r); const F = pick(['dog','pig','hen','fox','frog']);
-      return { N: pick(['Pat','Nat']), A: pick(['cat','rat','bat']), C: pick(['red','tan','pink','gold']), C2: null, F, S: pick(['mat','rug','log']),
-               R: pick(['ran up','came by', F==='frog'?'hops up':'ran up']), E: pick([1,2]), _C2: pickNot(['red','tan','pink','gold','blue']) }; },
+      return { N: pick(['Pat','Nat']), A: pick(['cat','rat','bat']), C: pick(['red','tan','pink','gold']), F, S: pick(['mat','rug','log']),
+               R: pick(['ran up','came by', F==='frog'?'hops up':'ran up']), E: pick([1,2]), C2: pick(['blue','gray']) }; },
     title: v => `${v.N} the ${cap(v.A)}`,
-    pages(v){ const C2 = v._C2 === v.C ? 'blue' : v._C2, h = H_ON[v.S];
+    pages(v, say){ const h = H_ON[v.S], N = v.N;
       const p = [
-        [`This is ${v.N}. ${v.N} is ${art(v.A)}.`, scene([A(v.A,190,{s:1.6})])],
-        [`${v.N} has ${art(v.C)} hat.`, scene([A(v.A,190,{s:1.6,hat:v.C})])],
-        [`${v.N} sets the hat on ${art(v.S)}.`, scene([A(v.A,110,{s:1.4}), P(v.S,260), P('hat',260,{y:h,color:v.C})])],
-        [`${art(v.F).replace(/^a/,'A')} ${v.R}.`, scene([A(v.A,90,{s:1.3}), P(v.S,220), P('hat',220,{y:h,color:v.C}), A(v.F,330,{s:1.3,flip:true})])],
-        [`The ${v.F} sat on the hat!`, scene([A(v.A,100,{s:1.3,mood:'sad'}), P(v.S,260), P('hat',260,{y:h,color:v.C,flat:true}), A(v.F,250,{s:1.3,y:h-3,flip:true})])],
-        [`Oh no! The hat is flat.`, scene([A(v.A,120,{s:1.4,mood:'sad'}), P('hat',230,{color:v.C,flat:true,s:1.6}), A(v.F,320,{s:1.2,flip:true,mood:'sad'})])],
+        [say(`This is ${N}. ${N} is ${art(v.A)}.`, `Look! It is ${N} the ${v.A}.`, `Here is ${art(v.A)}. The ${v.A} is ${N}.`), scene([A(v.A,190,{s:1.6})])],
+        [say(`${N} has ${art(v.C)} hat.`, `${N} has a hat. The hat is ${v.C}.`, `Is that ${art(v.C)} hat? Yes, it is ${N}’s hat.`), scene([A(v.A,190,{s:1.6,hat:v.C})])],
+        [say(`${N} sets the hat on ${art(v.S)}.`, `${N} puts the hat on ${art(v.S)}.`, `Off comes the hat. ${N} sets it on ${art(v.S)}.`), scene([A(v.A,110,{s:1.4}), P(v.S,260), P('hat',260,{y:h,color:v.C})])],
+        [say(`${Art(v.F)} ${v.R}.`, `Then ${art(v.F)} ${v.R}. “Hi, ${N}!”`, `Who is that? It is ${art(v.F)}!`), scene([A(v.A,90,{s:1.3}), P(v.S,220), P('hat',220,{y:h,color:v.C}), A(v.F,330,{s:1.3,flip:true})])],
+        [say(`The ${v.F} sat on the hat!`, `Oh no! The ${v.F} sat on the hat!`, `Plop! The ${v.F} sat down on the hat.`), scene([A(v.A,100,{s:1.3,mood:'sad'}), P(v.S,260), P('hat',260,{y:h,color:v.C,flat:true}), A(v.F,250,{s:1.3,y:h-3,flip:true})])],
+        [say(`Oh no! The hat is flat.`, `“My hat!” said ${N}. “It is flat!”`, `Now the hat is flat. ${N} is sad.`), scene([A(v.A,120,{s:1.4,mood:'sad'}), P('hat',230,{color:v.C,flat:true,s:1.6}), A(v.F,320,{s:1.2,flip:true,mood:'sad'})])],
       ];
       if (v.E === 1) p.push(
-        [`${v.N} is not mad. ${v.N} pats the ${v.F}.`, scene([A(v.A,150,{s:1.4}), A(v.F,250,{s:1.4,flip:true})])],
-        [`Now the ${v.F} has a flat hat. That is fun!`, scene([A(v.A,130,{s:1.3}), A(v.F,260,{s:1.5,flip:true,hat:v.C,flat:true})])]);
+        [say(`${N} is not mad. ${N} pats the ${v.F}.`, `“That is OK,” said ${N}. Pat, pat!`), scene([A(v.A,150,{s:1.4}), A(v.F,250,{s:1.4,flip:true})])],
+        [say(`Now the ${v.F} has a flat hat. That is fun!`, `The ${v.F} puts on the flat hat. Ha! Ha!`), scene([A(v.A,130,{s:1.3}), A(v.F,260,{s:1.5,flip:true,hat:v.C,flat:true})])]);
       else p.push(
-        [`The ${v.F} gets ${v.N} a new hat.`, scene([A(v.A,120,{s:1.4}), A(v.F,270,{s:1.4,flip:true,hold:'hat',holdOpt:{color:C2}})])],
-        [`It is a big ${C2} hat! ${v.N} is glad.`, scene([A(v.A,170,{s:1.6,hat:C2,big:true}), A(v.F,300,{s:1.2,flip:true})])]);
+        [say(`The ${v.F} gets ${N} a new hat.`, `“I can fix it,” said the ${v.F}. “Here is a new hat!”`), scene([A(v.A,120,{s:1.4}), A(v.F,270,{s:1.4,flip:true,hold:'hat',holdOpt:{color:v.C2}})])],
+        [say(`It is a big ${v.C2} hat! ${N} is glad.`, `${N} has a big ${v.C2} hat. What a hat!`), scene([A(v.A,170,{s:1.6,hat:v.C2,big:true}), A(v.F,300,{s:1.2,flip:true})])]);
+      return p; }
+  },
+  an: {
+    label:'-an', hint:'van, can', color:'#D9480F', re:/^[a-z]*ans?$/i,
+    make(r){ const {pick, pickNot} = mk(r); const H = pick(['dog','cat','pig','fox']); const F1 = pick(['hen','frog','bug','bird','rat']);
+      return { N: pick(['Dan','Jan','Nan']), H, C: pick(['tan','red','blue','gold']), F1, F2: pickNot(['hen','frog','bug','bird','rat'], F1), B: pickNot(['pig','goat','dog'], H), E: pick([1,2]) }; },
+    title: v => `${v.N} and the Van`,
+    pages(v, say){ const N = v.N;
+      const p = [
+        [say(`${N} the ${v.H} has a van. It is a ${v.C} van.`, `This is ${N}. ${N} has a ${v.C} van.`, `Look at the ${v.C} van! It is ${N}’s van.`), scene([van(200, v.C, v.H)])],
+        [say(`“Can I get in?” said a ${v.F1}.`, `A ${v.F1} ran up. “Can I get in the van?”`), scene([van(170, v.C, v.H), A(v.F1,345,{s:1.3,flip:true})])],
+        [say(`“Yes, you can!” said ${N}. In ran the ${v.F1}.`, `“Hop in!” said ${N}. The ${v.F1} can fit.`), scene([van(200, v.C, v.H, [v.F1])])],
+        [say(`Then a ${v.F2} ran up. “Can I get in too?”`, `“Can I come?” said a ${v.F2}. Yes! It can fit too.`), scene([van(200, v.C, v.H, [v.F1, v.F2])])],
+        [say(`Then a big ${v.B} ran up. “Can I get in?”`, `Last, a big ${v.B} ran up to the van.`), scene([van(160, v.C, v.H, [v.F1, v.F2]), A(v.B,330,{s:1.4,flip:true})])],
+        [say(`“No, you can not,” said ${N}. “You are too big!”`, `Can the ${v.B} fit? No! It can not.`), scene([van(160, v.C, v.H, [v.F1, v.F2]), A(v.B,330,{s:1.4,flip:true,mood:'sad'})])],
+      ];
+      if (v.E === 1) p.push(
+        [say(`${N} has a plan. “Get on top!” Up goes the ${v.B}.`, `${N} has a plan. The ${v.B} can sit on top!`), scene([van(200, v.C, v.H, [v.F1, v.F2]), A(v.B,180,{s:1.1,y:-129})])],
+        [say(`Off they all go in the ${v.C} van. Ha!`, `Vroom! The van and the gang go to the park.`), scene([P('moves',60,{y:-20,s:1.5}), van(220, v.C, v.H, [v.F1, v.F2]), A(v.B,200,{s:1.1,y:-129})])]);
+      else p.push(
+        [say(`${N} has a plan. “We can all get out and run!”`, `“I have a plan,” said ${N}. “We can all run!”`), scene([A(v.H,80,{s:1.1}), A(v.F1,160,{s:1.1}), A(v.F2,230,{s:1.1}), A(v.B,320,{s:1.2})])],
+        [say(`So they ran and ran. The ${v.B} ran the most!`, `Off they ran to the park. What fun!`), scene([P('moves',40,{y:-10,s:1.3}), A(v.H,90,{s:1.1}), A(v.F1,170,{s:1.1}), A(v.F2,240,{s:1.1}), A(v.B,330,{s:1.2})])]);
+      return p; }
+  },
+  en: {
+    label:'-en', hint:'hen, ten', color:'#B8860B', re:/^[a-z]*ens?$/i,
+    make(r){ const {pick} = mk(r); return { F: pick(['fox','dog','pig','rat','cat']), P: pick(['den','box','pot']), E: pick([1,2]) }; },
+    title: () => 'The Hen and Ten Eggs',
+    pages(v, say){
+      const pen = P('pen',300,{s:.9});
+      const p = [
+        [say(`Here is a hen. The hen is in a pen.`, `A hen sits in a pen.`, `Can you see the hen? It is in a pen.`), scene([P('pen',200,{s:1.2}), A('hen',200,{s:1.5})])],
+        [say(`The hen has ten eggs. One, two... ten!`, `In the pen, the hen has ten eggs.`, `How many eggs? The hen has ten!`), scene([pen, A('hen',120,{s:1.4}), P('nest',250,{s:1.6,n:10})])],
+        [say(`Then the hen has a nap. Zzz.`, `The hen naps. It is nap time.`), scene([pen, A('hen',150,{s:1.4}), P('zzz',190,{y:-110}), P('nest',260,{s:1.4,n:10})])],
+        [say(`When the hen gets up, one egg is gone!`, `The hen gets up. Nine eggs! Not ten!`), scene([pen, A('hen',120,{s:1.4,mood:'sad'}), P('nest',250,{s:1.6,n:9})])],
+        [say(`“Where is egg ten?” said the hen.`, `Where can egg ten be? The hen has to look.`), scene([A('hen',150,{s:1.5,mood:'sad'}), P('q',260,{y:-80})])],
+        v.P === 'den' ? [say(`It is in a den! A ${v.F} has it.`, `Look in the den! The ${v.F} has the egg.`), scene([P('den',270,{s:1.3}), A(v.F,250,{s:1.1,flip:true,hold:'egg'}), A('hen',100,{s:1.3})])]
+                      : [say(`It is in a ${v.P}! The ${v.F} put it in.`, `Look in the ${v.P}! Here is egg ten, and a ${v.F}.`), scene([A('hen',90,{s:1.3}), P(v.P,220,{s:1.3}), P('egg',220,{y:v.P==='box'?-42:-38}), A(v.F,320,{s:1.2,flip:true})])],
+        [say(`“That egg is my egg!” said the hen. The ${v.F} sets it back.`, `The ${v.F} gets the egg back to the pen. Ten eggs!`), scene([pen, A(v.F,120,{s:1.2,mood:'sad'}), A('hen',210,{s:1.2}), P('nest',290,{s:1.3,n:10})])],
+      ];
+      if (v.E === 1) p.push([say(`Then tap, tap, crack! Out pop ten chicks.`, `Tap! Tap! The eggs crack. Ten chicks!`),
+        scene([A('hen',90,{s:1.4}), ...[160,200,240,280,320,180,220,260,300,340].map((x,i)=>A('chick',x,{s:1,y:i>4?14:0}))])]);
+      else p.push([say(`The hen sits on ten eggs. The ${v.F} sits by the pen. Then they rest.`, `Now the hen and the ${v.F} are pals. Ten eggs, ten hugs!`),
+        scene([pen, A(v.F,110,{s:1.2}), A('hen',260,{s:1.2,y:-8}), P('nest',260,{s:1.2,n:10})])]);
       return p; }
   },
   ig: {
-    key:'ig', label:'-ig', hint:'pig, dig', color:'#C2408A', re:/^[a-z]*igs?$/i,
+    label:'-ig', hint:'pig, dig', color:'#C2408A', re:/^[a-z]*igs?$/i,
     make(r){ const {pick} = mk(r); return { H: pick(['pig','dog','fox']), P: pick(['mud','sand','dirt']), O: pick(['wig','fig','twig']), E: pick([1,2]) }; },
     title: () => 'The Big Dig',
-    pages(v){ const p = [
-        [`This ${v.H} can dig.`, scene([A(v.H,190,{s:1.6})])],
-        [`Dig, dig, dig! The ${v.H} digs in the ${v.P}.`, scene([A(v.H,120,{s:1.4}), P('mound',270,{soil:v.P,s:1.3})])],
-        [`The ${v.H} digs a big pit.`, scene([A(v.H,90,{s:1.3}), P('pit',210,{soil:v.P})])],
-        [`What is in the pit?`, scene([A(v.H,90,{s:1.3}), P('pit',210,{soil:v.P}), P('q',210,{y:-40})])],
-        [`It is ${art(v.O)}!`, scene([A(v.H,110,{s:1.3}), P(v.O,260,{s:2})])],
+    pages(v, say){ const p = [
+        [say(`This ${v.H} can dig.`, `Look at this ${v.H}. It can dig!`, `Can a ${v.H} dig? Yes, it can!`), scene([A(v.H,190,{s:1.6})])],
+        [say(`Dig, dig, dig! The ${v.H} digs in the ${v.P}.`, `The ${v.H} digs in the ${v.P}. Dig! Dig!`), scene([A(v.H,120,{s:1.4}), P('mound',270,{soil:v.P,s:1.3})])],
+        [say(`The ${v.H} digs a big pit.`, `Now the pit is big. It is a big, big pit!`), scene([A(v.H,90,{s:1.3}), P('pit',210,{soil:v.P})])],
+        [say(`What is in the pit?`, `Is a bug in the pit? What is it?`), scene([A(v.H,90,{s:1.3}), P('pit',210,{soil:v.P}), P('q',210,{y:-40})])],
+        [say(`It is ${art(v.O)}!`, `Up it pops. It is ${art(v.O)}!`), scene([A(v.H,110,{s:1.3}), P(v.O,260,{s:2})])],
       ];
-      if (v.O==='wig') p.push([`The ${v.H} puts on the wig.`, scene([A(v.H,190,{s:1.6,wig:true})])]);
-      if (v.O==='fig') p.push([`The ${v.H} eats the fig. Yum!`, scene([A(v.H,190,{s:1.6,hold:'fig'})])]);
-      if (v.O==='twig') p.push([`The ${v.H} gets the twig.`, scene([A(v.H,190,{s:1.6,hold:'twig'})])]);
+      if (v.O==='wig') p.push([say(`The ${v.H} puts on the wig.`, `On goes the wig. The ${v.H} has big hair!`), scene([A(v.H,190,{s:1.6,wig:true})])]);
+      if (v.O==='fig') p.push([say(`The ${v.H} eats the fig. Yum!`, `“A fig! Yum!” said the ${v.H}.`), scene([A(v.H,190,{s:1.6,hold:'fig'})])]);
+      if (v.O==='twig') p.push([say(`The ${v.H} gets the twig.`, `“A twig is fun,” said the ${v.H}.`), scene([A(v.H,190,{s:1.6,hold:'twig'})])]);
       const w = v.O==='wig';
-      if (v.E===1) p.push([`Then the ${v.H} does a jig!`, scene([A(v.H,180,{s:1.6,y:-14,wig:w}), P('notes',290,{y:-90,s:1.3}), P('notes',80,{y:-70})])]);
-      else p.push([`Zig! Zag! The ${v.H} runs home.`, scene([P('moves',150,{y:-10,s:1.4}), A(v.H,230,{s:1.5,wig:w})])]);
+      if (v.E===1) p.push([say(`Then the ${v.H} does a jig!`, `The ${v.H} is so glad, it does a jig!`), scene([A(v.H,180,{s:1.6,y:-14,wig:w}), P('notes',290,{y:-90,s:1.3}), P('notes',80,{y:-70})])]);
+      else p.push([say(`Zig! Zag! The ${v.H} runs home.`, `Then the ${v.H} runs home. Zig, zag, zig!`), scene([P('moves',150,{y:-10,s:1.4}), A(v.H,230,{s:1.5,wig:w})])]);
+      return p; }
+  },
+  op: {
+    label:'-op', hint:'hop, top', color:'#2B8A3E', re:/^[a-z]*ops?$/i,
+    make(r){ const {pick, pickNot} = mk(r); const H = pick(['frog','toad','cat','fox','dog']); const X1 = pick(['rock','log','box']);
+      return { H, F: pickNot(['bird','bug','hen','pig','rat'], H), X1, X2: pickNot(['rock','log','box'], X1), E: pick([1,2]) }; },
+    title: () => 'Hop to the Top',
+    pages(v, say){ const t = s => TOP[s];
+      const p = [
+        [say(`Hop, hop, hop! The ${v.H} can hop.`, `Look at the ${v.H} hop! Hop, hop!`, `Can a ${v.H} hop? Yes! Hop, hop, hop!`), scene([P('moves',140,{y:-20}), A(v.H,200,{s:1.6,y:-20})])],
+        [say(`“Can you hop to the top of the ${v.X1}?” said ${art(v.F)}.`, `${Art(v.F)} sits by a ${v.X1}. “Hop to the top!”`), scene([A(v.H,90,{s:1.3}), P(v.X1,220,{s:1.3}), A(v.F,330,{s:1.2,flip:true})])],
+        [say(`“Yes, I can!” Hop! The ${v.H} is on top.`, `Hop! Now the ${v.H} is on top of the ${v.X1}.`), scene([P(v.X1,200,{s:1.3}), A(v.H,200,{s:1.2,y:t(v.X1)*1.3}), A(v.F,330,{s:1.2,flip:true})])],
+        [say(`“Now hop to the top of the ${v.X2}!” Hop! Hop!`, `Next, the ${v.H} hops to the top of the ${v.X2}.`), scene([P(v.X1,90,{s:1.1}), P(v.X2,240,{s:1.3}), A(v.H,240,{s:1.2,y:t(v.X2)*1.3}), A(v.F,350,{s:1.1,flip:true})])],
+        [say(`Then the ${v.H} hops up to the top of the hill.`, `Up, up, up! The ${v.H} hops to the top of a big hill.`), scene([P('mound',200,{soil:'hill',s:1.4}), A(v.H,200,{s:1.2,y:-68})])],
+        [say(`Oops! The ${v.H} hops too far. Drop... plop!`, `Oh no! Off the top it hops. Plop! In the pond!`), scene([P('mound',60,{soil:'hill',s:.9}), P('pond',250,{rx:110}), A(v.H,250,{s:1.3,y:10,mood:'sad'}), P('splash',250,{y:-40})])],
+      ];
+      if (v.E===1) p.push([say(`“Stop! I am wet!” said the ${v.H}. The ${v.F} gets a mop.`, `The ${v.H} is wet. “Can I have a mop?” The ${v.F} has one!`),
+        scene([A(v.H,140,{s:1.4,mood:'sad'}), P('drops',150,{y:-90}), A(v.F,280,{s:1.4,flip:true,hold:'mop',holdS:.8})])]);
+      else p.push([say(`The ${v.F} hops in too. Plop! Plop! What fun!`, `“Wait for me!” Plop! The ${v.F} hops in the pond too.`),
+        scene([P('pond',200,{rx:150}), A(v.H,150,{s:1.3,y:10}), A(v.F,260,{s:1.3,y:10,flip:true}), P('splash',260,{y:-50})])]);
       return p; }
   },
   ock: {
-    key:'ock', label:'-ock', hint:'sock, rock', color:'#2F9E8F', re:/^[a-z]*ocks?$/i,
-    make(r){ const {pick, pickNot} = mk(r); const P1 = pick(['rock','box','pot','log']);
-      const H = pick(['fox','hen','dog','cat']);
+    label:'-ock', hint:'sock, rock', color:'#2F9E8F', re:/^[a-z]*ocks?$/i,
+    make(r){ const {pick, pickNot} = mk(r); const P1 = pick(['rock','box','pot','log']); const H = pick(['fox','hen','dog','cat']);
       return { H, C: pick(['red','blue','pink','tan']), O: pick(['sock','clock','blocks']), P1, P2: pickNot(['rock','box','pot','log'], P1), F: pickNot(['frog','pig','bug','bird'], H) }; },
     title: v => v.O==='blocks' ? 'Where Are the Blocks?' : `Where Is the ${cap(v.O)}?`,
-    pages(v){ const prep = {rock:'on',box:'in',pot:'in',log:'by'}, isPl = v.O==='blocks', it = isPl ? 'they' : 'it', is = isPl ? 'are' : 'is';
-      const O1 = isPl ? `${v.O}` : `${art(v.C)} ${v.O}`, o = {color:v.C};
+    pages(v, say){ const prep = {rock:'on',box:'in',pot:'in',log:'by'}, isPl = v.O==='blocks', it = isPl ? 'they' : 'it', is = isPl ? 'are' : 'is';
+      const O1 = isPl ? `some ${v.O}` : `${art(v.C)} ${v.O}`, o = {color:v.C};
       const p = [
-        [`The ${v.H} has ${isPl?'some':''}${isPl?' ':''}${O1}.`.replace('  ',' '), scene([A(v.H,140,{s:1.5}), P(v.O,270,{...o,s:1.4})])],
-        [`Oh no! Where ${is} the ${v.O}?`, scene([A(v.H,170,{s:1.6,mood:'sad'}), P('q',290,{y:-70})])],
-        [`${cap(is)} ${it} ${prep[v.P1]} the ${v.P1}? No!`, scene([A(v.H,110,{s:1.4,mood:'sad'}), P(v.P1,270,{s:1.4})])],
-        [`${cap(is)} ${it} ${prep[v.P2]} the ${v.P2}? No, ${it} ${is} not.`, scene([A(v.H,110,{s:1.4,mood:'sad'}), P(v.P2,270,{s:1.4})])],
-        [`Knock! Knock! ${art(v.F).replace(/^a/,'A')} is at the door.`, scene([A(v.H,90,{s:1.3}), A(v.F,230,{s:1.3,flip:true}), P('door',330)])],
-        [`The ${v.F} has the ${v.O}!`, scene([A(v.H,120,{s:1.4}), A(v.F,270,{s:1.5,flip:true,hold:v.O,holdOpt:o})])],
+        [say(`The ${v.H} has ${O1}.`, `Here is a ${v.H} with ${O1}.`), scene([A(v.H,140,{s:1.5}), P(v.O,270,{...o,s:1.4})])],
+        [say(`Oh no! Where ${is} the ${v.O}?`, `The ${v.O} ${is} not here! Where did ${it} go?`), scene([A(v.H,170,{s:1.6,mood:'sad'}), P('q',290,{y:-70})])],
+        [say(`${cap(is)} ${it} ${prep[v.P1]} the ${v.P1}? No!`, `Not ${prep[v.P1]} the ${v.P1}! No ${v.O}.`), scene([A(v.H,110,{s:1.4,mood:'sad'}), P(v.P1,270,{s:1.4})])],
+        [say(`${cap(is)} ${it} ${prep[v.P2]} the ${v.P2}? No, ${it} ${is} not.`, `Not ${prep[v.P2]} the ${v.P2}. Oh no!`), scene([A(v.H,110,{s:1.4,mood:'sad'}), P(v.P2,270,{s:1.4})])],
+        [say(`Knock! Knock! ${Art(v.F)} is at the door.`, `Then, knock, knock! Who is at the door? It is ${art(v.F)}.`), scene([A(v.H,90,{s:1.3}), A(v.F,230,{s:1.3,flip:true}), P('door',330)])],
+        [say(`The ${v.F} has the ${v.O}!`, `“Is this your ${v.O}?” said the ${v.F}.`), scene([A(v.H,120,{s:1.4}), A(v.F,270,{s:1.5,flip:true,hold:v.O,holdOpt:o})])],
       ];
-      if (v.O==='sock') p.push([`The ${v.H} puts on the sock. It fits!`, scene([A(v.H,190,{s:1.6,hold:'sock',holdOpt:o}), A(v.F,320,{s:1.1,flip:true})])]);
-      if (v.O==='clock') p.push([`Tick, tock! The clock is back.`, scene([A(v.H,140,{s:1.5}), P('clock',260,{...o,s:1.6}), A(v.F,340,{s:1.1,flip:true})])]);
-      if (v.O==='blocks') p.push([`Now the ${v.H} and the ${v.F} can stack the blocks.`, scene([A(v.H,100,{s:1.3}), P('blocks',210,{s:1.6}), A(v.F,320,{s:1.3,flip:true})])]);
+      if (v.O==='sock') p.push([say(`The ${v.H} puts on the sock. It fits!`, `“My sock! Yes!” On it goes.`), scene([A(v.H,190,{s:1.6,hold:'sock',holdOpt:o}), A(v.F,320,{s:1.1,flip:true})])]);
+      if (v.O==='clock') p.push([say(`Tick, tock! The clock is back.`, `The clock is home. Tick, tock, tick, tock!`), scene([A(v.H,140,{s:1.5}), P('clock',260,{...o,s:1.6}), A(v.F,340,{s:1.1,flip:true})])]);
+      if (v.O==='blocks') p.push([say(`Now the ${v.H} and the ${v.F} can stack the blocks.`, `“Can I play too?” said the ${v.F}. Stack, stack, stack!`), scene([A(v.H,100,{s:1.3}), P('blocks',210,{s:1.6}), A(v.F,320,{s:1.3,flip:true})])]);
+      return p; }
+  },
+  ug: {
+    label:'-ug', hint:'bug, rug', color:'#C92A2A', re:/^[a-z]*ugs?$/i,
+    make(r){ const {pick} = mk(r); return { F: pick(['dog','pig','cat','hen','frog']), C: pick(['red','blue','pink','tan']), D: pick(['milk','tea','soup']), E: pick([1,2]) }; },
+    title: () => 'Snug as a Bug',
+    pages(v, say){ const rug = (x, s = 1.6) => P('rug', x, {color:v.C, s});
+      const p = [
+        [say(`Here is a bug. The bug has a ${v.C} rug.`, `A bug sits on a ${v.C} rug.`, `Look! Can you see a bug on a rug?`), scene([rug(200, 2), A('bug',200,{s:2,y:-8})])],
+        [say(`The bug has a mug of ${v.D}. Sip, sip.`, `Sip! The bug has ${v.D} in a mug.`), scene([rug(200, 2), A('bug',180,{s:2,y:-8}), P('mug',250,{y:-8,s:1.3,color:'#6FA8DC'})])],
+        [say(`Tug! Tug! ${Art(v.F)} tugs the rug.`, `Then ${art(v.F)} runs up and tugs at the rug. Tug!`), scene([rug(160), A('bug',150,{s:1.6,y:-8,mood:'sad'}), A(v.F,290,{s:1.4,flip:true})])],
+        [say(`“Stop! That is my rug!” said the bug.`, `“Hey! Do not tug my rug!” said the bug.`), scene([rug(160), A('bug',150,{s:1.8,y:-8,mood:'sad'}), A(v.F,300,{s:1.3,flip:true})])],
+        [say(`The ${v.F} is sad. “I am cold. I have no rug.”`, `“But I am so cold,” said the ${v.F}. It has no rug.`), scene([A(v.F,200,{s:1.6,mood:'sad'})])],
+        [say(`“You can sit on my rug too,” said the bug.`, `The bug has an idea. “Let us both sit on it!”`), scene([rug(200, 2.2), A('bug',140,{s:1.6,y:-8}), A(v.F,270,{s:1.3,flip:true})])],
+      ];
+      if (v.E===1) p.push([say(`Now they sit on the rug and hug. Snug as a bug!`, `Hug! Now the bug and the ${v.F} are snug.`), scene([rug(200, 2.4), A('bug',150,{s:1.6,y:-8}), A(v.F,250,{s:1.4,y:-8,flip:true}), P('hearts',200,{y:-120,s:1.3})])]);
+      else p.push([say(`The bug gets the ${v.F} a mug of ${v.D} too. Sip! Hug!`, `Two mugs, one rug. The bug and the ${v.F} are snug.`), scene([rug(200, 2.4), A('bug',140,{s:1.6,y:-8}), P('mug',180,{y:-8,color:'#6FA8DC'}), P('mug',225,{y:-8,color:'#F28DB2'}), A(v.F,280,{s:1.4,y:-8,flip:true})])]);
+      return p; }
+  },
+  sh: {
+    label:'sh', hint:'ship, fish', color:'#1971C2', re:/sh/i,
+    make(r){ const {pick} = mk(r); return { H: pick(['cat','dog','pig','fox','hen']), C: pick(['fish','shell','shoe']), E: pick([1,2]) }; },
+    title: () => 'The Ship',
+    pages(v, say){ const sea = {sea:true}, ship = (x = 190) => P('ship', x, {y:8, s:1.15}), deck = 8 - 30 * 1.15;
+      const crew = (x = 170, o = {}) => A(v.H, x, {s:1.1, y:deck, ...o});
+      const p = [
+        [say(`The ${v.H} has a ship.`, `Here is a ship. ${Art(v.H)} is on it.`, `Look! ${Art(v.H)} on a ship!`), scene([ship(), crew(), SEA_FRONT], sea)],
+        [say(`Swish, swish! The ship sails on the sea.`, `The ship is on the sea. Swish! Swish!`), scene([ship(220), crew(200), SEA_FRONT, P('moves',90,{y:-10,s:1.4})], sea)],
+        [say(`“I wish I had a fish,” said the ${v.H}.`, `The ${v.H} has a net. “I wish for a fish!”`), scene([ship(), crew(150, {hold:'net', holdS:.8}), SEA_FRONT], sea)],
+        [say(`In goes the net. Splash!`, `Splash! The net is in the sea.`), scene([ship(), crew(150), P('net',230,{y:-26,s:1.3}), SEA_FRONT, P('splash',300,{y:6})], sea)],
+        [say(`What is in the net? It is ${art(v.C)}!`, `Up goes the net. Look! ${Art(v.C)}!`), scene([ship(160), crew(140), SEA_FRONT, P(v.C,320,{y:-40,s:2})], sea)],
+      ];
+      if (v.C==='fish') p.push([say(`“A fish! Shh... I will let it go,” said the ${v.H}.`, `The fish is so tiny. “Go back to the sea, fish!”`), scene([ship(160), crew(140), SEA_FRONT, P('fish',310,{y:6,s:1.4}), P('splash',320,{y:20})], sea)]);
+      if (v.C==='shell') p.push([say(`“A shell! I will keep it,” said the ${v.H}.`, `What a fine shell! The ${v.H} puts it in a bag.`), scene([ship(), crew(170,{hold:'shell',holdS:.7}), SEA_FRONT], sea)]);
+      if (v.C==='shoe') p.push([say(`A shoe? “I can not eat a shoe!” said the ${v.H}.`, `“A shoe is not a fish!” said the ${v.H}. Ha!`), scene([ship(), crew(170,{hold:'shoe',holdS:.7,mood:'sad'}), SEA_FRONT], sea)]);
+      if (v.E===1) p.push([say(`Then a shark fin pops up! “Shoo, shark! Shoo!”`, `Look out! A shark! “Shoo, shark, shoo!”`), scene([ship(150), crew(130), SEA_FRONT, P('fin',320,{y:16,s:1.3})], sea)]);
+      else p.push([say(`The ${v.H} sails the ship back to the shore. What a trip!`, `Swish, swish. Back to the shore. What a fun trip!`), scene([P('mound',40,{soil:'sand',s:2.2,y:-6}), ship(240), crew(220), SEA_FRONT], sea)]);
+      return p; }
+  },
+  ch: {
+    label:'ch', hint:'chick, lunch', color:'#E8590C', re:/ch/i,
+    make(r){ const {pick, pickNot} = mk(r); const f1 = pick(['chips','cheese','peach']);
+      return { N: pick(['Chip','Chet','Chad']), F: pick(['dog','pig','fox','frog','cat']), f1, f2: pickNot(['chips','cheese','peach'], f1), E: pick([1,2]) }; },
+    title: v => `${v.N} the Chick`,
+    pages(v, say){ const N = v.N, nm = f => f === 'peach' ? 'a peach' : f;
+      const p = [
+        [say(`This is ${N}. ${N} is a chick.`, `Cheep! Cheep! Here is ${N} the chick.`), scene([A('chick',200,{s:3})])],
+        [say(`It is time for lunch!`, `“Lunch time!” said ${N}.`, `${N} has a lunch box. Is it lunch time? Yes!`), scene([A('chick',160,{s:2.6}), P('lunchbox',250,{s:1.6})])],
+        [say(`In the box: ${nm(v.f1)} and ${nm(v.f2)}.`, `What is for lunch? It is ${nm(v.f1)} and ${nm(v.f2)}!`), scene([A('chick',100,{s:2.4}), P(v.f1,220,{s:1.7}), P(v.f2,300,{s:1.7})])],
+        [say(`${N} sits on a bench to munch.`, `${N} hops up on a bench. Munch, munch!`), scene([P('bench',200,{s:1.4}), A('chick',180,{s:2.2,y:-42}), P(v.f1,230,{s:.9,y:-42})])],
+        [say(`${Art(v.F)} sits by ${N}. The ${v.F} has no lunch.`, `Then ${art(v.F)} sits on the bench too. It has no lunch.`), scene([P('bench',200,{s:1.4}), A('chick',140,{s:2.2,y:-42}), A(v.F,260,{s:1.2,y:-42,flip:true,mood:'sad'})])],
+        [say(`“Can I have a bit?” said the ${v.F}.`, `The ${v.F} sees the lunch. “Can I have some?”`), scene([P('bench',200,{s:1.4}), A('chick',140,{s:2.2,y:-42}), A(v.F,260,{s:1.2,y:-42,flip:true}), P('q',300,{y:-130,s:.8})])],
+      ];
+      if (v.E===1) p.push([say(`“Yes! Have the ${v.f1},” said ${N}. Chomp, chomp!`, `${N} gets the ${v.f1} for the ${v.F}. Chomp!`), scene([P('bench',200,{s:1.4}), A('chick',140,{s:2.2,y:-42}), A(v.F,260,{s:1.2,y:-42,flip:true,hold:v.f1})])]);
+      else p.push([say(`${N} and the ${v.F} munch and munch. Such a good lunch!`, `Munch, munch, crunch! The best lunch is a lunch for two.`), scene([P('bench',200,{s:1.4}), A('chick',140,{s:2.2,y:-42}), A(v.F,260,{s:1.2,y:-42,flip:true}), P(v.f1,195,{s:.8,y:-42}), P('hearts',200,{y:-120})])]);
+      return p; }
+  },
+  ee: {
+    label:'ee', hint:'bee, tree', color:'#37B24D', re:/ee/i,
+    make(r){ const {pick} = mk(r); return { H: pick(['pig','dog','cat','fox','hen','goat']), Fr: pick(['figs','nuts']), E: pick([1,2]) }; },
+    title: () => 'The Seed',
+    pages(v, say){ const p = [
+        [say(`The ${v.H} sees a seed. It is a tiny seed.`, `Look! The ${v.H} has a seed.`, `What is that? It is a seed!`), scene([A(v.H,160,{s:1.6}), P('seed',270,{s:2.4})])],
+        [say(`The ${v.H} digs a hole. In goes the seed.`, `Dig a hole. Drop in the seed. Pat, pat!`), scene([A(v.H,120,{s:1.4}), P('hole',250,{s:1.4}), P('seed',250,{y:-30,s:2})])],
+        [say(`The seed needs to get wet. Drip, drip!`, `Drip, drip, drip. Now the seed is wet.`), scene([A(v.H,130,{s:1.4,hold:'can',holdS:.9}), P('hole',260,{s:1.2})])],
+        [say(`Wait and see... Up pops a bit of green!`, `Then, a green tip! Hi, seed!`), scene([A(v.H,130,{s:1.4}), P('sprout',260,{s:2})])],
+        [say(`It gets big, big, big. Now it is a tree!`, `Days go by. The seed is a tree!`), scene([A(v.H,100,{s:1.3}), P('tree',260,{s:1.3})])],
+        [say(`Three bees come to see the tree. Buzz!`, `Buzz! Buzz! Three bees fly to the green tree.`), scene([A(v.H,100,{s:1.3}), P('tree',260,{s:1.3}), A('bee',220,{s:1.4,y:-150}), A('bee',300,{s:1.4,y:-170,flip:true}), A('bee',330,{s:1.4,y:-110,flip:true})])],
+      ];
+      if (v.E===1) p.push([say(`The tree has ${v.Fr}. Sweet ${v.Fr} for the ${v.H}!`, `Look! ${cap(v.Fr)} on the tree. “Yum! So sweet!”`), scene([A(v.H,110,{s:1.4}), P('tree',260,{s:1.3,fruit:v.Fr})])]);
+      else p.push([say(`The ${v.H} naps by the tree. Sleep well, ${v.H}!`, `It is so green and cool. The ${v.H} has a nap.`), scene([P('tree',230,{s:1.3}), A(v.H,150,{s:1.4}), P('zzz',190,{y:-110})])]);
+      return p; }
+  },
+  oa: {
+    label:'oa', hint:'goat, boat', color:'#0C8599', re:/oa/i,
+    make(r){ const {pick} = mk(r); return { C: pick(['red','blue','pink','gold']), G: pick(['toad','hen','pig','cat']), I: pick(['loaf','oats']), B: pick(['red','blue','green']), E: pick([1,2]) }; },
+    title: () => 'The Goat and the Boat',
+    pages(v, say){ const boat = (x = 220, ...riders) => [P('lake',220), ...riders, P('boat',x,{y:6,s:1.1,color:v.B})], coat = v.C;
+      const food = v.I === 'loaf' ? 'a loaf' : 'a bag of oats';
+      const p = [
+        [say(`Here is a goat. The goat has a boat.`, `A goat has a boat on the lake.`, `Look! Can you see a goat in a boat?`), scene(boat(220, A('goat',210,{s:1.2,y:-14})))],
+        [say(`The goat has a ${coat} coat.`, `It is cold. The goat puts on a ${coat} coat.`), scene([A('goat',200,{s:1.7,coat})])],
+        [say(`In the boat is ${food}.`, `The goat gets ${food} for the boat.`), scene(boat(220, A('goat',200,{s:1.2,y:-14,coat}), P(v.I,262,{y:-28,s:1})))],
+        [say(`${Art(v.G)} sits on a log. “Can I come in the boat?”`, `“Can I get on?” said ${art(v.G)} on the road.`), scene([P('lake',280,{rx:120}), A('goat',260,{s:1.1,y:-14,coat}), P('boat',260,{y:6,s:1.1,color:v.B}), P('log',70,{s:1.1}), A(v.G,70,{s:1.1,y:-22})])],
+        [say(`“Yes! Hop in!” said the goat.`, `“Get on!” said the goat. In hops the ${v.G}.`), scene(boat(220, A('goat',190,{s:1.1,y:-14,coat}), A(v.G,250,{s:1.1,y:-14,flip:true})))],
+        [say(`The boat floats on and on.`, `Float, float, float. The boat goes slow.`), scene([P('moves',60,{y:-30,s:1.3}), ...boat(230, A('goat',200,{s:1.1,y:-14,coat}), A(v.G,260,{s:1.1,y:-14,flip:true}))])],
+      ];
+      if (v.E===1) p.push([say(`The goat and the ${v.G} eat the ${v.I}. Yum!`, `Yum! The goat and the ${v.G} have the ${v.I} on the boat.`), scene(boat(220, A('goat',190,{s:1.1,y:-14,coat}), P(v.I,222,{y:-46,s:.8}), A(v.G,250,{s:1.1,y:-14,flip:true})))]);
+      else p.push([say(`“You are a good goat,” said the ${v.G}. The end.`, `Back on the road, the ${v.G} said, “Bye, Goat!”`), scene([P('lake',300,{rx:110}), P('boat',300,{y:6,s:1,color:v.B}), A('goat',120,{s:1.3,coat}), A(v.G,220,{s:1.2,flip:true}), P('hearts',170,{y:-110})])]);
       return p; }
   },
   ing: {
-    key:'ing', label:'-ing', hint:'king, sing', color:'#7048E8', re:/^[a-z]*ings?$/i,
-    make(r){ const {pick, pickNot} = mk(r); const H = pick(['frog','cat','pig','dog']);
+    label:'-ing', hint:'king, sing', color:'#7048E8', re:/^[a-z]*ings?$/i,
+    make(r){ const {pick, pickNot} = mk(r); const H = pick(['frog','cat','pig','dog','goat']);
       return { H, T: pick(['ring','swing']), F: pickNot(['bird','bug','hen','fox'], H), S: pick(['Ding, dong!','Ping, pong!','Ding-a-ling!']), E: pick([1,2]) }; },
     title: () => 'The King Can Sing',
-    pages(v){ const k = {s:1.6, crown:true};
+    pages(v, say){ const k = {s:1.6, crown:true};
       const p = [
-        [`Here is a king. The king is ${art(v.H)}.`, scene([A(v.H,190,k)])],
-        [`The king can sing. “${v.S}”`, scene([A(v.H,170,k), P('notes',280,{y:-90,s:1.3})])],
-        [`But the king is sad. The king has no ${v.T}.`, scene([A(v.H,190,{...k,mood:'sad'})])],
-        [`${art(v.F).replace(/^a/,'A')} brings a ${v.T} to the king.`, v.T==='ring'
+        [say(`Here is a king. The king is ${art(v.H)}.`, `This king is ${art(v.H)}. Hi, King!`, `Who is the king? It is ${art(v.H)}!`), scene([A(v.H,190,k)])],
+        [say(`The king can sing. “${v.S}”`, `“${v.S}” That is the king’s song.`), scene([A(v.H,170,k), P('notes',280,{y:-90,s:1.3})])],
+        [say(`But the king is sad. The king has no ${v.T}.`, `One day, the king is sad. “I wish I had a ${v.T}.”`), scene([A(v.H,190,{...k,mood:'sad'})])],
+        [say(`${Art(v.F)} brings a ${v.T} to the king.`, `Then ${art(v.F)} hops by. It brings a ${v.T}!`), v.T==='ring'
           ? scene([A(v.H,110,{s:1.4,crown:true}), A(v.F,280,{s:1.5,flip:true,hold:'ring'})])
           : scene([A(v.H,90,{s:1.3,crown:true}), A(v.F,190,{s:1.3,flip:true}), P('swing',310)])],
-        v.T==='ring' ? [`The ring is on the king. It is a gold ring!`, scene([A(v.H,190,{...k,hold:'ring'})])]
-                     : [`The king sits on the swing. Up, up, up!`, scene([P('swing',200,{s:1.2}), A(v.H,200,{s:1.2,crown:true,y:-40})])],
-        [`Now the king sings and sings! “${v.S}”`, scene([A(v.H,150,k), P('notes',250,{y:-100,s:1.3}), A(v.F,320,{s:1.1,flip:true})])],
+        v.T==='ring' ? [say(`The ring is on the king. It is a gold ring!`, `“A ring for me?” The king puts it on.`), scene([A(v.H,190,{...k,hold:'ring'})])]
+                     : [say(`The king sits on the swing. Up, up, up!`, `Swing, king, swing! Up and down.`), scene([P('swing',200,{s:1.2}), A(v.H,200,{s:1.2,crown:true,y:-40})])],
+        [say(`Now the king sings and sings! “${v.S}”`, `The king is glad. “${v.S}” sings the king.`), scene([A(v.H,150,k), P('notes',250,{y:-100,s:1.3}), A(v.F,320,{s:1.1,flip:true})])],
       ];
-      if (v.E===1) p.push([`The ${v.F} sings too. Sing, sing, sing!`, scene([A(v.H,120,{s:1.4,crown:true}), A(v.F,280,{s:1.4,flip:true}), P('notes',200,{y:-110,s:1.2})])]);
-      else p.push([`The king and the ${v.F} sing all day long.`, scene([A(v.H,130,{s:1.4,crown:true}), A(v.F,270,{s:1.4,flip:true}), P('notes',60,{y:-90}), P('notes',330,{y:-110})])]);
+      if (v.E===1) p.push([say(`The ${v.F} sings too. Sing, sing, sing!`, `“Can I sing too?” said the ${v.F}. “Yes!”`), scene([A(v.H,120,{s:1.4,crown:true}), A(v.F,280,{s:1.4,flip:true}), P('notes',200,{y:-110,s:1.2})])]);
+      else p.push([say(`The king and the ${v.F} sing all day long.`, `All day, the king and the ${v.F} sing. Ding!`), scene([A(v.H,130,{s:1.4,crown:true}), A(v.F,270,{s:1.4,flip:true}), P('notes',60,{y:-90}), P('notes',330,{y:-110})])]);
       return p; }
   },
   ight: {
-    key:'ight', label:'-ight', hint:'night, light', color:'#E8A317', re:/^[a-z]*ight$/i,
+    label:'-ight', hint:'night, light', color:'#E8A317', re:/^[a-z]*ight$/i,
     make(r){ const {pick, pickNot} = mk(r); const H = pick(['cat','owl','dog','pig','fox']);
       return { H, R: pick(['nap','rest']), D: pick(['right','left']), F: pickNot(['bug','frog','hen','fox'], H) }; },
     title: () => 'The Bright Light',
-    pages(v){ const n = {night:true}, side = v.D==='right' ? 350 : 50, right = v.D==='right', mx = right ? 80 : 330;
+    pages(v, say){ const n = {night:true}, side = v.D==='right' ? 350 : 50, right = v.D==='right', mx = right ? 80 : 330;
       return [
-        [`It is night. The ${v.H} can not ${v.R}.`, scene([A(v.H,200,{s:1.6,mood:'sad'})], {...n, moonX:mx})],
-        [`Then the ${v.H} sees a light.`, scene([A(v.H,200,{s:1.6,flip:!right}), P('glow',side,{y:-30,r:20})], {...n, moonX:mx})],
-        [`Is it the moon? No, it is not.`, scene([A(v.H,200,{s:1.5,flip:!right}), P('glow',side,{y:-30,r:20})], {...n, moonX:mx, bigMoon:true})],
-        [`The light is on the ${v.D}. It is so bright!`, scene([A(v.H,200,{s:1.5,flip:!right}), P('glow',side,{y:-36,r:44})], {...n, moonX:mx})],
-        [`Step by step, the ${v.H} goes to the light.`, scene([A(v.H,right?250:150,{s:1.5,flip:!right}), P('glow',side,{y:-36,r:40})], {...n, moonX:mx})],
-        [`It is ${art(v.F)} with a lamp!`, scene([A(v.H,right?170:230,{s:1.4,flip:!right}), A(v.F,right?320:80,{s:1.4,flip:right,hold:'lamp'})], {...n, moonX:mx})],
-        [`The ${v.H} and the ${v.F} sit by the light.`, scene([A(v.H,120,{s:1.4}), P('lamp',200,{s:1.4}), A(v.F,280,{s:1.4,flip:true})], {...n, moonX:mx})],
-        [`Good night!`, scene([A(v.H,130,{s:1.3}), P('lamp',200,{s:1.2,small:true}), A(v.F,270,{s:1.3,flip:true})], {...n, moonX:200, bigMoon:true})],
+        [say(`It is night. The ${v.H} can not ${v.R}.`, `The ${v.H} is up at night. It can not ${v.R}.`), scene([A(v.H,200,{s:1.6,mood:'sad'})], {...n, moonX:mx})],
+        [say(`Then the ${v.H} sees a light.`, `What is that? The ${v.H} sees a light!`), scene([A(v.H,200,{s:1.6,flip:!right}), P('glow',side,{y:-30,r:20})], {...n, moonX:mx})],
+        [say(`Is it the moon? No, it is not.`, `Is the light the moon? No! The moon is up high.`), scene([A(v.H,200,{s:1.5,flip:!right}), P('glow',side,{y:-30,r:20})], {...n, moonX:mx, bigMoon:true})],
+        [say(`The light is on the ${v.D}. It is so bright!`, `Look to the ${v.D}! The light is big and bright.`), scene([A(v.H,200,{s:1.5,flip:!right}), P('glow',side,{y:-36,r:44})], {...n, moonX:mx})],
+        [say(`Step by step, the ${v.H} goes to the light.`, `Tip, tap, tip. The ${v.H} goes to the light.`), scene([A(v.H,right?250:150,{s:1.5,flip:!right}), P('glow',side,{y:-36,r:40})], {...n, moonX:mx})],
+        [say(`It is ${art(v.F)} with a lamp!`, `Oh! It is ${art(v.F)}. The ${v.F} has a lamp.`), scene([A(v.H,right?170:230,{s:1.4,flip:!right}), A(v.F,right?320:80,{s:1.4,flip:right,hold:'lamp'})], {...n, moonX:mx})],
+        [say(`The ${v.H} and the ${v.F} sit by the light.`, `“Can I sit with you?” “Yes!” They sit by the light.`), scene([A(v.H,120,{s:1.4}), P('lamp',200,{s:1.4}), A(v.F,280,{s:1.4,flip:true})], {...n, moonX:mx})],
+        [say(`Good night!`, `Now the ${v.H} can ${v.R}. Good night!`), scene([A(v.H,130,{s:1.3}), P('lamp',200,{s:1.2,small:true}), A(v.F,270,{s:1.3,flip:true}), P('zzz',150,{y:-110})], {...n, moonX:200, bigMoon:true})],
       ]; }
+  },
+  ake: {
+    label:'-ake', hint:'cake, lake', color:'#D6336C', re:/^[a-z]*akes?$/i,
+    make(r){ const {pick} = mk(r); return { H: pick(['pig','dog','cat','fox','hen','goat']), C: pick(['pink','red','gold','blue']), E: pick([1,2]) }; },
+    title: () => 'The Cake by the Lake',
+    pages(v, say){ const ins = {inside:true};
+      const p = [
+        [say(`The ${v.H} can make a cake.`, `“I will bake a cake!” said the ${v.H}.`, `What can the ${v.H} make? A cake!`), scene([A(v.H,200,{s:1.6})], ins)],
+        [say(`Shake, shake! In go the eggs and milk.`, `Mix it up. Shake, shake, shake!`), scene([A(v.H,130,{s:1.5}), P('bowl',260,{s:1.6})], ins)],
+        [say(`Into the oven it goes. Bake, cake, bake!`, `Bake it in the hot oven. Wait... wait...`), scene([A(v.H,120,{s:1.5}), P('oven',270,{s:1.4})], ins)],
+        [say(`The cake is done. It is a big ${v.C} cake!`, `Look at the cake! It is ${v.C} and big.`), scene([A(v.H,120,{s:1.4}), P('cake',260,{s:1.8,color:v.C})], ins)],
+        [say(`The ${v.H} takes the cake to the lake.`, `Off to the lake with the cake!`), scene([P('lake',300,{rx:100}), A(v.H,130,{s:1.5,hold:'cake',holdOpt:{color:v.C},holdS:.6})])],
+        [say(`“Hiss! Can I have some?” said a snake.`, `A snake is at the lake. “Is that a cake?”`), scene([P('lake',330,{rx:80}), A(v.H,110,{s:1.4,hold:'cake',holdOpt:{color:v.C},holdS:.6}), A('snake',250,{s:1.5,flip:true})])],
+      ];
+      if (v.E===1) p.push([say(`The ${v.H} and the snake eat cake by the lake.`, `“Yes! Take some!” Now they eat cake by the lake.`), scene([P('lake',340,{rx:70}), A(v.H,100,{s:1.3}), P('cake',180,{s:1.1,color:v.C}), A('snake',260,{s:1.4,flip:true})])]);
+      else p.push([say(`“One for the snake, one for me!” said the ${v.H}.`, `The ${v.H} cuts the cake. One for the snake, one for the ${v.H}.`), scene([P('lake',340,{rx:70}), A(v.H,110,{s:1.3,hold:'cake',holdOpt:{color:v.C},holdS:.4}), A('snake',250,{s:1.4,flip:true,hold:'cake',holdOpt:{color:v.C},holdS:.4}), P('hearts',190,{y:-110})])]);
+      return p; }
   }
 };
-const ORDER = ['at','ig','ock','ing','ight'];
-function build(key, seed){ const st = STORIES[key], v = st.make(rng(seed * 7919 + key.length)); return { st, v, title: st.title(v), pages: st.pages(v) }; }
+const GROUPS = [
+  ['Short vowel word families', ['at','an','en','ig','op','ock','ug']],
+  ['Letter teams', ['sh','ch','ing','ight']],
+  ['Long vowels', ['ee','oa','ake']],
+];
+const ORDER = GROUPS.flatMap(g => g[1]);
+function build(key, seed){
+  const st = STORIES[key], v = st.make(rng(seed * 7919 + key.length)), r2 = rng(seed * 104729 + 13);
+  const say = (...a) => a[Math.floor(r2() * a.length)];
+  return { st, v, title: st.title(v), pages: st.pages(v, say) };
+}
 if (typeof module !== 'undefined') module.exports = { STORIES, ORDER, build };
 
 /* ---------- page ---------- */
 if (typeof document !== 'undefined') (function(){
   const $ = id => document.getElementById(id);
+  const HASH = new RegExp(`^#(${ORDER.join('|')})-(\\d{1,5})$`);
   let state = { key:'at', seed:1, page:0, hl:false, all:false };
   try { const s = JSON.parse(localStorage.getItem('sios') || '{}'); state.hl = !!s.hl; state.all = !!s.all; } catch(e){}
-  const m = location.hash.match(/^#(at|ig|ock|ing|ight)-(\d{1,5})$/);
+  const m = location.hash.match(HASH);
   if (m) { state.key = m[1]; state.seed = +m[2]; }
   let cur;
   const save = () => { try { localStorage.setItem('sios', JSON.stringify({hl:state.hl, all:state.all})); } catch(e){} };
+  const newSeed = () => { let s; do { s = 1 + Math.floor(Math.random()*9999); } while (s === state.seed); return s; };
 
-  $('shelf').innerHTML = ORDER.map(k => `<button class="chip" type="button" data-k="${k}" style="--c:${STORIES[k].color}"><b>${STORIES[k].label}</b><span>${STORIES[k].hint}</span></button>`).join('');
-  $('shelf').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.key = b.dataset.k; state.seed = 1 + Math.floor(Math.random()*9999); state.page = 0; go(); });
-  $('newv').onclick = () => { let s; do { s = 1 + Math.floor(Math.random()*9999); } while (s === state.seed); state.seed = s; state.page = 0; go(); };
+  $('shelf').innerHTML = GROUPS.map(([name, keys]) => `<div class="group"><h3>${name}</h3><div class="row">` +
+    keys.map(k => `<button class="chip" type="button" data-k="${k}" style="--c:${STORIES[k].color}"><b>${STORIES[k].label}</b><span>${STORIES[k].hint}</span></button>`).join('') + `</div></div>`).join('');
+  $('shelf').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.key = b.dataset.k; state.seed = newSeed(); state.page = 0; go(); });
+  $('newv').onclick = () => { state.seed = newSeed(); state.page = 0; go(); };
   $('hl').onclick = () => { state.hl = !state.hl; save(); render(); };
   $('view').onclick = () => { state.all = !state.all; save(); render(); };
   document.addEventListener('keydown', e => { if (state.all) return; if (e.key==='ArrowRight') turn(1); if (e.key==='ArrowLeft') turn(-1); });
 
-  function words(t){
-    return t.replace(/[A-Za-z]+/g, w => (state.hl && cur.st.re.test(w)) ? `<mark>${w}</mark>` : w);
-  }
+  const part = () => cur.st.label.replace('-', '');
+  function words(t){ return t.replace(/[A-Za-z]+/g, w => (state.hl && cur.st.re.test(w)) ? `<mark>${w}</mark>` : w); }
   function soundWords(){
     const set = new Set();
     cur.pages.forEach(([t]) => (t.match(/[A-Za-z]+/g) || []).forEach(w => { if (cur.st.re.test(w)) set.add(w.toLowerCase()); }));
-    const end = cur.st.label.slice(1);
-    return [...set].map(w => { const i = w.lastIndexOf(end); return `<span class="w">${w.slice(0,i)}<u>${w.slice(i)}</u></span>`; }).join('');
+    const p = part();
+    return [...set].map(w => { const i = w.lastIndexOf(p); return i < 0 ? `<span class="w">${w}</span>` : `<span class="w">${w.slice(0,i)}<u>${w.slice(i, i + p.length)}</u>${w.slice(i + p.length)}</span>`; }).join('');
   }
   function pageHTML(i, cls=''){
     const [t, svg] = cur.pages[i];
@@ -381,7 +656,7 @@ if (typeof document !== 'undefined') (function(){
     document.documentElement.style.setProperty('--lv', st.color);
     document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === state.key));
     $('title').textContent = cur.title;
-    $('ver').textContent = `${st.label} family · version ${state.seed}`;
+    $('ver').textContent = `${st.label} sound · version ${state.seed}`;
     $('hl').setAttribute('aria-pressed', state.hl); $('hl').textContent = `Show ${st.label} words`;
     $('view').setAttribute('aria-pressed', state.all);
     $('words').innerHTML = `<span>Sound words in this story:</span>` + soundWords();
@@ -389,11 +664,11 @@ if (typeof document !== 'undefined') (function(){
     const n = cur.pages.length;
     $('book').innerHTML = pageHTML(state.page, anim ? 'flip' : '') +
       `<div class="nav"><button class="btn" id="prev" type="button" ${state.page===0?'disabled':''}>Back</button>
-       <div><div class="dots">${cur.pages.map((_, i) => `<i class="${i===state.page?'on':''}"></i>`).join('')}</div><div class="count" style="text-align:center;margin-top:4px">Page ${state.page+1} of ${n}</div></div>
+       <div><div class="dots">${cur.pages.map((_, i) => `<i class="${i===state.page?'on':''}"></i>`).join('')}</div><div class="count">Page ${state.page+1} of ${n}</div></div>
        <button class="btn ${state.page===n-1?'':'primary'}" id="next" type="button" ${state.page===n-1?'disabled':''}>Next</button></div>`;
     $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
   }
-  window.addEventListener('hashchange', () => { const m = location.hash.match(/^#(at|ig|ock|ing|ight)-(\d{1,5})$/); if (m && (m[1] !== state.key || +m[2] !== state.seed)) { state.key = m[1]; state.seed = +m[2]; state.page = 0; go(); } });
+  window.addEventListener('hashchange', () => { const m = location.hash.match(HASH); if (m && (m[1] !== state.key || +m[2] !== state.seed)) { state.key = m[1]; state.seed = +m[2]; state.page = 0; go(); } });
   go();
 })();
 </script>
