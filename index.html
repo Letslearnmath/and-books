@@ -70,6 +70,8 @@ header p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 62ch; 
 @media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 .grid .page { border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: var(--paper); }
 .grid .page .txt { font-size: 1.45rem; margin: 10px 4px 2px; }
+.page.long .txt { font-size: clamp(1.15rem, 3vw, 1.65rem); line-height: 1.5; text-wrap: pretty; max-width: 42ch; margin-inline: auto; }
+.grid .page.long .txt { font-size: 1.05rem; }
 .grid .pn { font-size: 0.75rem; color: var(--muted); text-align: center; }
 .foot { margin-top: 18px; font-size: 0.85rem; color: var(--muted); line-height: 1.5; max-width: 70ch; }
 @media (prefers-reduced-motion: no-preference) { .page.flip { animation: in .25s ease-out; } @keyframes in { from { opacity: .4; transform: translateY(6px); } } }
@@ -79,7 +81,7 @@ header p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 62ch; 
 <div class="wrap">
   <header>
     <h1>Sound-It-Out Stories</h1>
-    <p>Short stories for new readers. Each one practices a single sound. Tap <b>New version</b> and the animals, objects, sentences and sometimes the ending change, so the story has to be read, not remembered.</p>
+    <p>Short stories for new readers. Each one practices a single sound. Tap <b>New version</b> and the animals, objects, sentences and sometimes the ending change, so the story has to be read, not remembered. The <b>Harder reading</b> stories at the end use longer sentences and characters talking to each other.</p>
   </header>
 
   <nav class="shelf" id="shelf" aria-label="Sound families"></nav>
@@ -196,6 +198,14 @@ function body(k, mood, o){
 function prop(k, o = {}){
   const c = COLORS[o.color] || o.color || '#E04B4B';
   switch (k){
+    /* ----- harder reading ----- */
+    case 'ball': return `<circle cx="0" cy="-12" r="12" fill="${c}"/><path d="M-12 -12 Q0 -4 12 -12" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M-4 -23 Q4 -12 -4 -1" stroke="#fff" stroke-width="2.5" fill="none"/>`;
+    case 'basket': return `<path d="M-14 -22 Q0 -42 14 -22" stroke="#8B5A2B" stroke-width="4" fill="none"/><path d="M-20 -22 H20 L15 0 H-15 Z" fill="#C8955B"/><path d="M-18 -14 H18 M-16 -7 H16" stroke="#A9773F" stroke-width="2"/><rect x="-21" y="-25" width="42" height="5" rx="2" fill="#E04B4B"/>`;
+    case 'lighthouse': return `<circle cx="0" cy="-116" r="44" fill="url(#glow)"/><path d="M-20 0 L-13 -104 H13 L20 0 Z" fill="#F4F4F4"/><path d="M-18.5 -24 L-17 -46 H17 L18.5 -24 Z M-16 -64 L-14.6 -84 H14.6 L16 -64 Z" fill="#E04B4B"/>
+      <rect x="-11" y="-126" width="22" height="22" fill="#FFE27A" stroke="#555" stroke-width="2"/><polygon points="-15,-126 15,-126 0,-142" fill="#E04B4B"/><rect x="-17" y="-106" width="34" height="5" fill="#555"/><path d="M-34 4 Q0 -16 34 4 Z" fill="#7C7F86"/>`;
+    case 'balloons': return [[-20,-70,'#E04B4B'],[0,-86,'#3E7CE0'],[20,-72,'#F2C230']].map(([x,y,col])=>`<path d="M${x} ${y+15} Q${x+4} ${y+44} 0 0" stroke="#8A8A8A" stroke-width="1.5" fill="none"/><ellipse cx="${x}" cy="${y}" rx="12" ry="15" fill="${col}"/><polygon points="${x-3},${y+17} ${x+3},${y+17} ${x},${y+13}" fill="${col}"/>`).join('');
+    case 'couch': return `<rect x="-70" y="-62" width="140" height="40" rx="10" fill="${c}"/><rect x="-70" y="-62" width="140" height="40" rx="10" fill="#000" opacity=".1"/><rect x="-70" y="-30" width="140" height="22" rx="6" fill="${c}"/>
+      <rect x="-80" y="-44" width="18" height="38" rx="8" fill="${c}"/><rect x="62" y="-44" width="18" height="38" rx="8" fill="${c}"/><rect x="-62" y="-8" width="8" height="8" fill="#5C3D2E"/><rect x="54" y="-8" width="8" height="8" fill="#5C3D2E"/>`;
     case 'hat': return o.flat ? `<ellipse cx="0" cy="-3" rx="20" ry="3.5" fill="${c}"/><rect x="-11" y="-6" width="22" height="4" rx="2" fill="${c}"/>`
                               : `<ellipse cx="0" cy="-2" rx="16" ry="3.5" fill="${c}"/><rect x="-10" y="-18" width="20" height="16" rx="3" fill="${c}"/><rect x="-10" y="-8" width="20" height="3.5" fill="${INK}" opacity=".35"/>`;
     case 'crown': return `<polygon points="-12,0 -12,-13 -6,-6 0,-15 6,-6 12,-13 12,0" fill="#F2C230" stroke="#C9971A" stroke-width="1"/><circle cx="0" cy="-4" r="2.2" fill="#E04B4B"/>`;
@@ -307,8 +317,8 @@ function van(x, color, driver, back = []){
 }
 
 function scene(items, opt = {}){
-  const night = opt.night;
-  const sky = night ? '#1F2A55' : opt.inside ? '#F3E2C6' : '#CFE7F7';
+  const night = opt.night, wet = opt.rain || opt.storm, gray = wet || opt.cloudy;
+  const sky = night ? '#1F2A55' : opt.storm ? '#4E5870' : gray ? '#A7B4C4' : opt.inside ? '#F3E2C6' : '#CFE7F7';
   let bg = `<rect width="400" height="250" fill="${sky}"/>`;
   if (night) {
     bg += [[40,30],[90,60],[150,24],[230,48],[290,20],[360,64],[330,36],[190,80],[60,96]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.6:2.4}" fill="#FFF6C8"/>`).join('');
@@ -318,12 +328,18 @@ function scene(items, opt = {}){
     bg += `<rect x="40" y="36" width="80" height="64" rx="4" fill="#CFE7F7" stroke="#FFFFFF" stroke-width="6"/><path d="M80 36 V100 M40 68 H120" stroke="#FFFFFF" stroke-width="4"/>`;
     bg += `<rect y="200" width="400" height="50" fill="#C99B6D"/><rect y="196" width="400" height="6" fill="#B5845A"/>`;
   } else {
-    if (opt.sun !== false) bg += `<circle cx="352" cy="44" r="20" fill="#FFD45C"/>`;
-    bg += `<g fill="#fff" opacity=".9"><ellipse cx="80" cy="46" rx="26" ry="10"/><ellipse cx="98" cy="40" rx="16" ry="10"/></g>`;
-    if (opt.sea) bg += `<rect y="186" width="400" height="64" fill="#3F8FD2"/><path d="M0 196 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" stroke="#8CC8F0" stroke-width="3" fill="none"/>`;
+    if (opt.rainbow) bg += ['#E04B4B','#F28C38','#F2C230','#45A85A','#3E7CE0','#7048E8'].map((c,i)=>`<path d="M${60+i*9} 200 A${140-i*9} ${130-i*9} 0 0 1 ${340-i*9} 200" stroke="${c}" stroke-width="9" fill="none" opacity=".75"/>`).join('');
+    if (!gray && opt.sun !== false) bg += `<circle cx="352" cy="44" r="20" fill="#FFD45C"/>`;
+    bg += gray ? `<g fill="${opt.storm ? '#3D4558' : '#7D8798'}"><ellipse cx="90" cy="50" rx="44" ry="17"/><ellipse cx="118" cy="38" rx="28" ry="17"/><ellipse cx="280" cy="42" rx="48" ry="18"/><ellipse cx="310" cy="30" rx="30" ry="17"/><ellipse cx="190" cy="24" rx="34" ry="13"/></g>`
+               : `<g fill="#fff" opacity=".9"><ellipse cx="80" cy="46" rx="26" ry="10"/><ellipse cx="98" cy="40" rx="16" ry="10"/></g>`;
+    if (opt.storm) bg += `<polygon points="214,40 194,88 208,88 190,134 230,78 213,78 228,40" fill="#FFE27A"/>`;
+    if (opt.sea) bg += `<rect y="186" width="400" height="64" fill="${opt.storm ? '#2C5F8F' : '#3F8FD2'}"/><path d="M0 196 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" stroke="#8CC8F0" stroke-width="3" fill="none"/>`;
     else bg += `<rect y="200" width="400" height="50" fill="#8CCB7A"/><path d="M0 200 Q100 192 200 200 T400 200" fill="#8CCB7A"/>`;
   }
-  return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#FFF3B0" stop-opacity="1"/><stop offset=".5" stop-color="#FFE27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient></defs>` + bg + items.join('');
+  let fx = '';
+  if (wet) for (let i = 0; i < 46; i++) fx += `<path d="M${(i*37)%400 + 6} ${(i*53)%200 + 6} l-4 12" stroke="#B9D6F2" stroke-width="2" stroke-linecap="round"/>`;
+  if (opt.dark) fx += `<rect width="400" height="250" fill="#0B1020" opacity=".55"/>`;
+  return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#FFF3B0" stop-opacity="1"/><stop offset=".5" stop-color="#FFE27A" stop-opacity=".55"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient></defs>` + bg + items.join('') + fx;
 }
 const SEA_FRONT = `<path d="M0 214 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 V250 H0 Z" fill="#3F8FD2"/>`;
 
@@ -331,6 +347,7 @@ const SEA_FRONT = `<path d="M0 214 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24
    make(r)       picks the swappable nouns, verbs and endings
    pages(v, say) builds the pages; say(a, b, c) picks one of several ways to write the same sentence */
 const H_ON = { mat:-6, rug:-6, log:-20 };
+const NAMES = ['Max','Ben','Sam','Lily','Rosa','Kim','Toby','Ella','Finn','Ruby','Leo','Mia'];
 const TOP = { rock:-34, log:-20, box:-40 };
 const STORIES = {
   at: {
@@ -602,12 +619,112 @@ const STORIES = {
       if (v.E===1) p.push([say(`The ${v.H} and the snake eat cake by the lake.`, `“Yes! Take some!” Now they eat cake by the lake.`), scene([P('lake',340,{rx:70}), A(v.H,100,{s:1.3}), P('cake',180,{s:1.1,color:v.C}), A('snake',260,{s:1.4,flip:true})])]);
       else p.push([say(`“One for the snake, one for me!” said the ${v.H}.`, `The ${v.H} cuts the cake. One for the snake, one for the ${v.H}.`), scene([P('lake',340,{rx:70}), A(v.H,110,{s:1.3,hold:'cake',holdOpt:{color:v.C},holdS:.4}), A('snake',250,{s:1.4,flip:true,hold:'cake',holdOpt:{color:v.C},holdS:.4}), P('hearts',190,{y:-110})])]);
       return p; }
+  },
+  /* ===== Harder reading: Level 1 ===== */
+  picnic: {
+    level:1, label:'Picnic', hint:'Level 1', color:'#0B7285',
+    tricky:['picnic','friend','packed','basket','blanket','walked','sunny','covered','suddenly','starting','raindrop','asked','quick','grabbed','shouted','could','spread','floor','inside','laughed','rainbow','shining','window','stopped','until','found'],
+    make(r){ const {pick, pickNot} = mk(r); const N1 = pick(NAMES);
+      return { A1: pick(['dog','pig','cat','fox','goat']), B1: pick(['hen','frog','bird','rat','toad']), N1, N2: pickNot(NAMES, N1),
+               F: pick(['cake','cheese','chips','peach']), PL: pick(['lake','tree']), BC: pick(['red','blue','gold']), E: pick([1,2]) }; },
+    title: () => 'The Rainy Day Picnic',
+    pages(v, say){ const {A1, B1, N1, N2} = v;
+      const food = {cake:'a little cake', cheese:'a big piece of cheese', chips:'a bag of chips', peach:'a sweet peach'}[v.F];
+      const place = v.PL === 'lake' ? 'the lake' : 'the big tree', spot = v.PL === 'lake' ? P('lake',310,{rx:100}) : P('tree',330,{s:1.1});
+      const two = (o = {}, m) => [A(A1,130,{s:1.3,mood:m}), A(B1,240,{s:1.3,flip:true,mood:m})];
+      const p = [
+        [say(`${N1} the ${A1} wanted to have a picnic with a good friend, ${N2} the ${B1}.`, `“Let’s have a picnic today!” said ${N1} the ${A1} to ${N2} the ${B1}.`), scene([A(A1,110,{s:1.5}), A(B1,300,{s:1.5,flip:true})])],
+        [say(`They packed a basket with ${food} and a ${v.BC} blanket.`, `${N2} put ${food} into the basket, and ${N1} found a ${v.BC} blanket.`), scene([A(A1,100,{s:1.4}), P('basket',220,{s:1.6}), P(v.F,300,{s:1.4})], {inside:true})],
+        [say(`Then they walked all the way to ${place}, where the grass was soft and green.`, `They walked and walked until they found a sunny spot by ${place}.`), scene([spot, P('rug',190,{color:v.BC,s:1.8}), A(A1,120,{s:1.2}), P('basket',190,{s:1}), A(B1,250,{s:1.2,flip:true})])],
+        [say(`Just as they sat down, a big gray cloud covered the sun.`, `But suddenly, the sky began to turn dark and gray.`), scene([spot, P('rug',190,{color:v.BC,s:1.8}), A(A1,120,{s:1.2}), P('basket',190,{s:1}), A(B1,250,{s:1.2,flip:true})], {cloudy:true})],
+        [say(`Drip, drop! “Oh no, it is starting to rain!” cried ${N2}.`, `A raindrop fell on ${N1}’s nose. “Is that rain?” asked ${N1}.`), scene([spot, P('rug',190,{color:v.BC,s:1.8}), A(A1,120,{s:1.2,mood:'sad'}), P('basket',190,{s:1}), A(B1,250,{s:1.2,flip:true,mood:'sad'})], {rain:true})],
+        [say(`“Quick, grab the basket and run home!” shouted ${N1}.`, `They grabbed the basket and ran home as fast as they could.`), scene([P('moves',300,{y:-20,s:1.4}), A(A1,170,{s:1.3,flip:true,hold:'basket',holdS:.7}), A(B1,250,{s:1.3,flip:true})], {rain:true})],
+      ];
+      if (v.E === 1) p.push([say(`At home, they spread the blanket on the floor. “An inside picnic is the best kind!” laughed ${N2}.`, `Back at home, they had their picnic on the floor, and ${N1} said it was the best picnic ever.`),
+        scene([P('rug',200,{color:v.BC,s:2.4}), A(A1,110,{s:1.3}), P(v.F,200,{s:1.2,y:-4}), A(B1,290,{s:1.3,flip:true}), P('hearts',200,{y:-110})], {inside:true})]);
+      else p.push([say(`By the time they got home, the rain had stopped, and a rainbow was shining in the sky.`, `When ${N2} looked out the window, the rain was gone. “Look, a rainbow!”`),
+        scene([...two(), P('basket',185,{s:1})], {rainbow:true})]);
+      return p; }
+  },
+  ball: {
+    level:1, label:'Lost Ball', hint:'Level 1', color:'#5F3DC4',
+    tricky:['bounce','bouncy','favorite','morning','played','across','again','really','flew','fence','looked','behind','inside','nowhere','found','asked','answered','landed','hurried','floating','bobbing','water','thank','together','reached','carefully','grabbed','next','smile'],
+    make(r){ const {pick, pickNot} = mk(r); const P1 = pick(['box','log','rock','pot']);
+      return { N: pick(NAMES), H: pick(['dog','cat','pig','fox','goat']), C: pick(['red','blue','gold','green']), P1, P2: pickNot(['box','log','rock','pot'], P1),
+               F: pick(['frog','bird','hen','toad','bug']), E: pick([1,2]) }; },
+    title: () => 'The Lost Ball',
+    pages(v, say){ const {N, H, F} = v, b = {color:v.C}, loc = {box:'inside the box', log:'behind the log', rock:'behind the rock', pot:'inside the pot'};
+      const p = [
+        [say(`${N} the ${H} had a ${v.C} ball that could bounce very high.`, `This is ${N} the ${H}. ${N}’s favorite toy is a bouncy ${v.C} ball.`), scene([A(H,160,{s:1.6}), P('ball',280,{...b,s:1.6})])],
+        [say(`Every morning, ${N} played with the ball in the yard.`, `${N} liked to kick the ball across the grass, again and again.`), scene([A(H,140,{s:1.5}), P('ball',270,{...b,s:1.4,y:-80}), P('moves',240,{y:-80})])],
+        [say(`One day, ${N} kicked the ball so hard that it flew right over the fence!`, `Then one day, ${N} gave the ball a really big kick. Up it flew, over the fence!`), scene([A(H,110,{s:1.4}), P('pen',290,{s:.8}), P('ball',350,{...b,s:1.3,y:-120}), P('moves',320,{y:-110})])],
+        [say(`${N} looked ${loc[v.P1]} and ${loc[v.P2]}, but the ball was nowhere to be found.`, `Was it ${loc[v.P1]}? Was it ${loc[v.P2]}? No, the ball was not there.`), scene([A(H,90,{s:1.3,mood:'sad'}), P(v.P1,210,{s:1.2}), P(v.P2,320,{s:1.2})])],
+        [say(`“Have you seen my ${v.C} ball?” ${N} asked a ${F}. “I think I saw it near the pond,” said the ${F}.`, `${N} met a ${F}. “Did you see a ${v.C} ball fly by?” “Yes, it landed near the pond,” the ${F} answered.`), scene([A(H,140,{s:1.5}), A(F,280,{s:1.5,flip:true})])],
+        [say(`${N} ran to the pond. There was the ball, floating on the water!`, `${N} hurried to the pond, and there it was, bobbing on the water.`), scene([A(H,90,{s:1.3}), P('pond',260,{rx:110}), P('ball',260,{...b,s:1.3,y:4})])],
+      ];
+      if (v.E === 1) p.push([say(`The ${F} used a long stick to pull the ball out. “Thank you!” said ${N}. “Now we can play together.”`, `The ${F} pushed the ball to the edge with a stick. “Thank you so much!” said ${N}. “Do you want to play?”`),
+        scene([A(H,80,{s:1.3}), A(F,200,{s:1.3,hold:'twig',holdS:.9}), P('pond',300,{rx:90}), P('ball',280,{...b,s:1.2,y:4})])]);
+      else p.push([say(`${N} reached out carefully and grabbed it. “Next time, I will not kick so hard,” said ${N} with a smile.`, `${N} grabbed the ball and held it tight. “Next time I will kick it softly,” ${N} said with a smile.`),
+        scene([A(H,170,{s:1.6,hold:'ball',holdOpt:b,holdS:.8}), A(F,300,{s:1.2,flip:true}), P('pond',350,{rx:60})])]);
+      return p; }
+  },
+  /* ===== Harder reading: Level 2 ===== */
+  storm: {
+    level:2, label:'Storm', hint:'Level 2', color:'#364FC7',
+    tricky:['captain','sailed','across','many','different','years','helper','whistling','through','gathering','distance','farther','began','howl','harbor','nervously','storm','coming','should','around','before','arrived','poured','enormous','rocked','suddenly','thunder','boomed','huge','tossed','shouted','strength','roaring','squeezed','tightly','possible','noticed','blinking','lighthouse','hopeless','flashed','darkness','showing','carefully','steered','brave','proudly','morning','passed','agreed','laughed','great'],
+    make(r){ const {pick, pickNot} = mk(r); const H = pick(['cat','dog','fox','pig','goat']); const CN = pick(NAMES);
+      return { H, F: pickNot(['hen','rat','bird','frog','pig','dog'], H), CN, MN: pickNot(NAMES, CN), E: pick([1,2]) }; },
+    title: v => `Captain ${v.CN} and the Storm`,
+    pages(v, say){ const {CN, MN, H, F} = v, deck = 8 - 30 * 1.15;
+      const ship = (x = 190) => P('ship', x, {y:8, s:1.15});
+      const crew = (o = {}, x = 190) => [A(H, x - 58, {s:.9, y:deck, ...o}), A(F, x + 48, {s:.9, y:deck, flip:true, ...o})];
+      const tilt = (...a) => `<g transform="rotate(-7 190 190)">${a.flat().join('')}</g>`;
+      const p = [
+        [say(`Captain ${CN} the ${H} had sailed the little ship across the sea many times, but today felt different.`, `For many years, Captain ${CN} the ${H} had sailed the sea with a helper named ${MN} the ${F}.`), scene([ship(), ...crew(), SEA_FRONT], {sea:true})],
+        [say(`The wind was whistling through the sails, and dark clouds were gathering in the distance.`, `As they sailed farther from the shore, the wind began to howl, and dark clouds filled the sky.`), scene([ship(220), ...crew({}, 220), SEA_FRONT, P('moves',90,{y:-10,s:1.4})], {sea:true, cloudy:true})],
+        [say(`“We should head back to the harbor,” said ${MN}, looking nervously at the sky. “I don’t like the look of those clouds.”`, `“Captain, I think a storm is coming,” said ${MN} nervously. “Should we turn around?”`), scene([ship(), ...crew(), SEA_FRONT, P('q',320,{y:-110})], {sea:true, cloudy:true})],
+        [say(`Before they could turn around, the storm arrived. Rain poured down, and enormous waves rocked the ship from side to side.`, `Suddenly, thunder boomed and rain poured down. Huge waves tossed the little ship up and down.`), scene([tilt(ship(), crew({mood:'sad'})), SEA_FRONT, P('splash',320,{y:10,s:1.3}), P('splash',70,{y:14})], {sea:true, storm:true})],
+        [say(`“Hold on tight!” shouted Captain ${CN}. ${MN} grabbed a rope and held on with all their strength.`, `“Don’t let go!” the captain shouted over the roaring wind. ${MN} squeezed the rope as tightly as possible.`), scene([tilt(ship(), crew({mood:'sad'})), SEA_FRONT, P('splash',320,{y:10,s:1.3})], {sea:true, storm:true})],
+        [say(`Then, through the rain, ${MN} noticed a tiny light blinking on the shore. “Look, Captain! The lighthouse!”`, `Just when things seemed hopeless, a bright light flashed through the darkness. It was the lighthouse!`), scene([ship(150), ...crew({}, 150), SEA_FRONT, P('lighthouse',345,{y:-2})], {sea:true, storm:true})],
+      ];
+      if (v.E === 1) p.push([say(`Captain ${CN} carefully steered toward the light, and soon the ship was safe in the quiet harbor. “You were very brave,” said the captain, and ${MN} smiled proudly.`, `Slowly and carefully, the captain steered the ship into the harbor. “We made it!” cheered ${MN}.`),
+        scene([ship(170), ...crew({}, 170), SEA_FRONT, P('lighthouse',345,{y:-2})], {sea:true})]);
+      else p.push([say(`By morning, the storm had passed and the sea was calm again. “We make a great team,” said ${MN}, and the captain laughed and agreed.`, `The next morning, the sun came out and the sea was calm. “What an adventure!” laughed Captain ${CN}.`),
+        scene([ship(200), ...crew({}, 200), SEA_FRONT, P('hearts',200,{y:-150})], {sea:true})]);
+      return p; }
+  },
+  party: {
+    level:2, label:'Party', hint:'Level 2', color:'#C2255C',
+    tricky:['tomorrow','birthday','decided','secret','surprise','thought','throw','party','first','delicious','candles','careful','spent','whole','morning','kitchen','mixing','stirring','baking','next','decorate','colorful','balloons','together','around','someone','whispered','quickly','behind','couch','suddenly','heard','footsteps','outside','switching','creaked','wondering','quiet','slowly','anybody','everyone','shouted','jumping','hiding','places','startled','nearly','happy','giving','shared','wonderful','friends','already','anything'],
+    make(r){ const {pick, pickNot} = mk(r); const POOL = ['dog','cat','pig','fox','goat','hen'];
+      const H = pick(POOL), F = pickNot(POOL, H), B = pickNot(POOL.concat('frog','toad'), H, F);
+      const HN = pick(NAMES), FN = pickNot(NAMES, HN), BN = pickNot(NAMES, HN, FN);
+      return { H, F, B, HN, FN, BN, C: pick(['pink','blue','gold','red']), SC: pick(['#6E8FC9','#8C6BB1','#5FA07A']), E: pick([1,2]) }; },
+    title: v => `The Surprise for ${v.BN}`,
+    pages(v, say){ const {H, F, B, HN, FN, BN} = v, ins = {inside:true}, cake = {color:v.C};
+      const hide = [A(H,125,{s:1.1,y:-50}), A(F,275,{s:1.1,y:-50,flip:true}), P('couch',200,{s:1.3,color:v.SC})];
+      const p = [
+        [say(`${HN} the ${H} knew that tomorrow was ${BN}’s birthday, so ${HN} decided to plan a secret surprise party.`, `Tomorrow would be ${BN}’s birthday. “I know,” thought ${HN} the ${H}. “I will throw a surprise party!”`), scene([A(H,200,{s:1.7}), P('q',300,{y:-110})], ins)],
+        [say(`First, ${HN} baked a delicious ${v.C} cake with three candles on top, being careful not to burn it.`, `${HN} spent the whole morning in the kitchen, mixing, stirring and baking a ${v.C} birthday cake.`), scene([A(H,85,{s:1.4}), P('oven',215,{s:1.2}), P('cake',320,{...cake,s:1.4})], ins)],
+        [say(`Next, ${HN} asked ${FN} the ${F} to help decorate the room with colorful balloons.`, `${FN} the ${F} came over to help, and together they hung colorful balloons all around the room.`), scene([A(H,110,{s:1.4}), P('balloons',200,{s:1.4,y:-20}), A(F,290,{s:1.4,flip:true})], ins)],
+        [say(`“Shh, someone is coming!” whispered ${FN}. They quickly turned off the lights and hid behind the couch.`, `Suddenly they heard footsteps outside. “Quick, hide!” whispered ${HN}, switching off the lights.`), scene([P('balloons',330,{s:1.2,y:-20}), ...hide], {...ins, dark:true})],
+        [say(`The door creaked open, and ${BN} the ${B} stepped inside, wondering why the house was so dark and quiet.`, `Slowly, the door creaked open. “Hello? Is anybody home?” called ${BN} the ${B}.`), scene([...hide.map(h => h.replace(/translate\((\d+)/, (m, x) => `translate(${+x - 60}`)), P('door',340), A(B,280,{s:1.2,flip:true})], {...ins, dark:true})],
+        [say(`“SURPRISE!” everyone shouted, jumping out from their hiding places. ${BN} was so startled that ${BN} nearly fell over!`, `On came the lights. “Surprise! Happy birthday!” shouted ${HN} and ${FN} together.`), scene([A(H,90,{s:1.3,y:-12}), A(F,170,{s:1.3,y:-12}), P('balloons',230,{s:1.1,y:-30}), A(B,310,{s:1.4,flip:true}), P('notes',140,{y:-120})], ins)],
+      ];
+      if (v.E === 1) p.push([say(`“This is the best birthday ever,” said ${BN}, giving ${HN} a big hug. Then they all shared the cake together.`, `${BN} smiled from ear to ear. “Thank you both. This is the best birthday ever!”`),
+        scene([A(H,90,{s:1.2}), A(B,190,{s:1.3}), P('cake',270,{...cake,s:1.1}), A(F,340,{s:1.2,flip:true}), P('hearts',150,{y:-110})], ins)]);
+      else p.push([say(`${BN} blew out all three candles and made a wish. “I don’t need anything else,” ${BN} said, “because I already have wonderful friends.”`, `Before blowing out the candles, ${BN} closed both eyes and made a secret wish.`),
+        scene([A(H,80,{s:1.2}), P('cake',185,{...cake,s:1.4}), A(B,290,{s:1.3,flip:true}), A(F,365,{s:.9,flip:true})], ins)]);
+      return p; }
   }
 };
+for (const k in STORIES) { const st = STORIES[k]; if (st.tricky) st.re = new RegExp(`^(${st.tricky.join('|')})$`, 'i'); }
 const GROUPS = [
   ['Short vowel word families', ['at','an','en','ig','op','ock','ug']],
   ['Letter teams', ['sh','ch','ing','ight']],
   ['Long vowels', ['ee','oa','ake']],
+  ['Harder reading · Level 1', ['picnic','ball']],
+  ['Harder reading · Level 2', ['storm','party']],
 ];
 const ORDER = GROUPS.flatMap(g => g[1]);
 function build(key, seed){
@@ -641,13 +758,14 @@ if (typeof document !== 'undefined') (function(){
   function words(t){ return t.replace(/[A-Za-z]+/g, w => (state.hl && cur.st.re.test(w)) ? `<mark>${w}</mark>` : w); }
   function soundWords(){
     const set = new Set();
+    if (cur.st.level) { cur.pages.forEach(([t]) => (t.match(/[A-Za-z]+/g) || []).forEach(w => { if (cur.st.re.test(w)) set.add(w.toLowerCase()); })); return [...set].map(w => `<span class="w">${w}</span>`).join(''); }
     cur.pages.forEach(([t]) => (t.match(/[A-Za-z]+/g) || []).forEach(w => { if (cur.st.re.test(w)) set.add(w.toLowerCase()); }));
     const p = part();
     return [...set].map(w => { const i = w.lastIndexOf(p); return i < 0 ? `<span class="w">${w}</span>` : `<span class="w">${w.slice(0,i)}<u>${w.slice(i, i + p.length)}</u>${w.slice(i + p.length)}</span>`; }).join('');
   }
   function pageHTML(i, cls=''){
     const [t, svg] = cur.pages[i];
-    return `<section class="page ${cls}"><svg viewBox="0 0 400 250" role="img" aria-label="${t.replace(/"/g,'')}">${svg}</svg><p class="txt">${words(t)}</p>${state.all?`<div class="pn">${i+1}</div>`:''}</section>`;
+    return `<section class="page ${cls}${cur.st.level ? ' long' : ''}"><svg viewBox="0 0 400 250" role="img" aria-label="${t.replace(/"/g,'')}">${svg}</svg><p class="txt">${words(t)}</p>${state.all?`<div class="pn">${i+1}</div>`:''}</section>`;
   }
   function turn(d){ const n = state.page + d; if (n < 0 || n >= cur.pages.length) return; state.page = n; render(true); }
   function go(){ cur = build(state.key, state.seed); try { history.replaceState(null, '', `#${state.key}-${state.seed}`); } catch(e){ location.hash = `${state.key}-${state.seed}`; } render(true); }
@@ -656,10 +774,10 @@ if (typeof document !== 'undefined') (function(){
     document.documentElement.style.setProperty('--lv', st.color);
     document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === state.key));
     $('title').textContent = cur.title;
-    $('ver').textContent = `${st.label} sound · version ${state.seed}`;
-    $('hl').setAttribute('aria-pressed', state.hl); $('hl').textContent = `Show ${st.label} words`;
+    $('ver').textContent = st.level ? `Harder reading · Level ${st.level} · version ${state.seed}` : `${st.label} sound · version ${state.seed}`;
+    $('hl').setAttribute('aria-pressed', state.hl); $('hl').textContent = st.level ? 'Show tricky words' : `Show ${st.label} words`;
     $('view').setAttribute('aria-pressed', state.all);
-    $('words').innerHTML = `<span>Sound words in this story:</span>` + soundWords();
+    $('words').innerHTML = `<span>${st.level ? 'Tricky' : 'Sound'} words in this story:</span>` + soundWords();
     if (state.all) { $('book').innerHTML = `<div class="grid">${cur.pages.map((_, i) => pageHTML(i)).join('')}</div>`; return; }
     const n = cur.pages.length;
     $('book').innerHTML = pageHTML(state.page, anim ? 'flip' : '') +
